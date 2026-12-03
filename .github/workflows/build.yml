@@ -45,6 +45,7 @@ jobs:
         id: get_version
         run: |
           VERSION=$(grep '^version' gradle.properties | cut -d'=' -f2 | tr -d ' \r\n')
+          test -n "$VERSION" || (echo "Empty version in gradle.properties" && exit 1)
           echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
           if [[ "${{ github.ref_name }}" == "dev" || "$VERSION" == *-* ]]; then
             echo "IS_PRERELEASE=true" >> $GITHUB_OUTPUT

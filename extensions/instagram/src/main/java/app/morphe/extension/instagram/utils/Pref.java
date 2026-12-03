@@ -62,6 +62,12 @@ public class Pref {
     public static boolean setFirstTimeAwt(boolean bool) {
         return SharedPref.setBooleanPref(Settings.FIRST_TIME_AWT.key,bool);
     }
+    public static boolean firstTimePiko() {
+        return firstTimeAwt();
+    }
+    public static boolean setFirstTimePiko(boolean bool) {
+        return setFirstTimeAwt(bool);
+    }
 
     public static boolean disableAds() {
         return SharedPref.getBooleanPref(Settings.DISABLE_ADS);

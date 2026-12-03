@@ -43,7 +43,7 @@ import java.util.WeakHashMap;
 
 import app.morphe.extension.instagram.constants.UI;
 import app.morphe.extension.instagram.settings.Settings;
-import app.morphe.extension.shared.settings.preference.PikoSharedPrefCategory;
+import app.morphe.extension.shared.settings.preference.AwtSharedPrefCategory;
 
 import static app.morphe.extension.crimera.constants.ExtensionStrings.AWT_SETTINGS;
 import app.morphe.extension.instagram.settings.preference.widgets.InstagramPreferenceStyle;
@@ -83,7 +83,7 @@ public final class InboxLock {
     public static synchronized void init(Application app) {
         if (initialized) return;
         try {
-            if (!new PikoSharedPrefCategory(app, AWT_SETTINGS).getBoolean(
+            if (!new AwtSharedPrefCategory(app, AWT_SETTINGS).getBoolean(
                     Settings.INBOX_LOCK.key, Settings.INBOX_LOCK.defaultValue)) return;
             app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                 @Override public void onActivityStarted(Activity activity) { startedActivities.add(activity); }

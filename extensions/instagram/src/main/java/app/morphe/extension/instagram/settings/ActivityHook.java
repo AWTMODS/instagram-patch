@@ -32,6 +32,7 @@ public class ActivityHook {
 
     private static final String PROXY_ACTIVITY_CLASS = "com.instagram.modal.ModalActivity";
     private static final String PROXY_TRANSPARENT_ACTIVITY_CLASS = "com.instagram.modal.TransparentModalActivity";
+    private static final String EXTRA_AWT = "awt";
     private static final String EXTRA_PIKO = "piko";
     private static final String EXTRA_AWT_LAUNCH_TYPE = "awt_launch_type";
     private static final String EXTRA_SHORTCUT = "shortcut";
@@ -83,6 +84,7 @@ public class ActivityHook {
     private static Intent createProxyIntent(Context context, String activityClass) {
         Intent intent = new Intent();
         intent.setClassName(context.getPackageName(), activityClass);
+        intent.putExtra(EXTRA_AWT, true);
         intent.putExtra(EXTRA_PIKO, true);
         intent.putExtra("fragment_arguments", new Bundle());
         return intent;
@@ -95,10 +97,10 @@ public class ActivityHook {
     public static boolean isPikoIntent(Intent intent) {
         if (intent == null) return false;
         try {
-            if (intent.getBooleanExtra(EXTRA_PIKO, false)) return true;
+            if (intent.getBooleanExtra(EXTRA_AWT, false) || intent.getBooleanExtra(EXTRA_PIKO, false)) return true;
         } catch (Throwable ignored) {}
         try {
-            if ("true".equalsIgnoreCase(intent.getStringExtra(EXTRA_PIKO))) return true;
+            if ("true".equalsIgnoreCase(intent.getStringExtra(EXTRA_AWT)) || "true".equalsIgnoreCase(intent.getStringExtra(EXTRA_PIKO))) return true;
         } catch (Throwable ignored) {}
         try {
             if (LAUNCH_TYPE_SETTINGS.equals(intent.getStringExtra(EXTRA_SHORTCUT))) return true;

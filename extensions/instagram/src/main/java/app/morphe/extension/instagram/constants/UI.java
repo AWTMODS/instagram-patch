@@ -184,7 +184,7 @@ public class UI {
         return null;
     }
 
-    public static void pikoSettingsGear(ViewGroup viewGroup) {
+    public static void awtSettingsGear(ViewGroup viewGroup) {
         try {
             if (viewGroup == null) {
                 return;
@@ -196,14 +196,18 @@ public class UI {
             }
 
             Context context = viewGroup.getContext();
-            boolean isFirstTime = Pref.firstTimePiko();
+            boolean isFirstTime = Pref.firstTimeAwt();
             if(isFirstTime) {
                 TooltipHelper.showPersistentTooltip(context, imageView, str("awt_tap_here"));
-                Pref.setFirstTimePiko(false);
+                Pref.setFirstTimeAwt(false);
             }
         } catch (Exception e) {
-            Logger.printException(() -> "Failed pikoSettingsGear: ", e);
+            Logger.printException(() -> "Failed awtSettingsGear: ", e);
         }
+    }
+
+    public static void pikoSettingsGear(ViewGroup viewGroup) {
+        awtSettingsGear(viewGroup);
     }
 
     public static void restartDialogBox(Context context) {
@@ -274,8 +278,8 @@ public class UI {
         dlg.show();
     }
 
-    public static void pikoSettingsButton(ViewGroup viewGroup, int bottomMargin) throws Exception {
-        boolean isFirstTime = Pref.firstTimePiko();
+    public static void awtSettingsButton(ViewGroup viewGroup, int bottomMargin) throws Exception {
+        boolean isFirstTime = Pref.firstTimeAwt();
 
         Context context = viewGroup.getContext();
         InstagramButton button = new InstagramButton(context);
@@ -289,7 +293,11 @@ public class UI {
         viewGroup.addView(button.getIgdsButton());
         if(isFirstTime){
             button.startPulseAnimation();
-            Pref.setFirstTimePiko(false);
+            Pref.setFirstTimeAwt(false);
         }
+    }
+
+    public static void pikoSettingsButton(ViewGroup viewGroup, int bottomMargin) throws Exception {
+        awtSettingsButton(viewGroup, bottomMargin);
     }
 }

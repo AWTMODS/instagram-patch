@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - dev
 
 permissions:
   contents: write
@@ -45,16 +46,21 @@ jobs:
         run: |
           VERSION=$(grep '^version' gradle.properties | cut -d'=' -f2 | tr -d ' \r\n')
           echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          if [[ "${{ github.ref_name }}" == "dev" || "$VERSION" == *-* ]]; then
+            echo "IS_PRERELEASE=true" >> $GITHUB_OUTPUT
+          else
+            echo "IS_PRERELEASE=false" >> $GITHUB_OUTPUT
+          fi
 
       - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.get_version.outputs.VERSION }}
           name: Awt Patches v${{ steps.get_version.outputs.VERSION }}
-          body: "Awt Instagram Patches with modern AMOLED Aurora glow UI, full Awt rebranding, and fix for Instagram 447.0.0.55.81"
+          body: "Awt Instagram Patches with modern AMOLED Aurora glow UI, full Awt rebranding, and latest crimera/piko v3.12.0-dev.7 features"
           files: patches/build/libs/*.mpp
           draft: false
-          prerelease: false
+          prerelease: ${{ steps.get_version.outputs.IS_PRERELEASE }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

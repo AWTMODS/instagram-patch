@@ -22,6 +22,8 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import app.morphe.extension.shared.Utils;
+
 public class AboutPreference extends Preference {
 
     private final Context context;
@@ -90,9 +92,10 @@ public class AboutPreference extends Preference {
         subParams.bottomMargin = InstagramPreferenceStyle.dp(context, 10);
         root.addView(subtitleView, subParams);
 
-        // ---------- 4. Version Pill Badge: v4.0.5 ----------
+        // ---------- 4. Version Pill Badge ----------
         TextView versionPill = new TextView(context);
-        versionPill.setText("v4.0.5");
+        String releaseVersion = Utils.getPatchesReleaseVersion();
+        versionPill.setText("v" + (releaseVersion != null && !releaseVersion.isEmpty() ? releaseVersion : "4.0.5"));
         versionPill.setTextColor(Color.parseColor("#4EE49B"));
         versionPill.setTextSize(12);
         versionPill.setTypeface(Typeface.DEFAULT_BOLD);

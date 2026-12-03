@@ -11,25 +11,19 @@ import android.content.Context;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.View;
 
 import app.morphe.extension.instagram.settings.Settings;
 import app.morphe.extension.instagram.settings.StringSetting;
 import app.morphe.extension.instagram.utils.Pref;
 
-public final class StoryItemCountPreference extends EditTextPref implements TextWatcher {
+public final class StoryItemCountPreference extends StoryNumberPreference {
     private final StringSetting setting;
     private final String description;
 
     public StoryItemCountPreference(Context context, StringSetting setting, String title, String description) {
-        super(context);
+        super(context, setting, title);
         this.setting = setting;
         this.description = description;
-        setKey(setting.key);
-        setTitle(title);
-        setDialogTitle(title);
-        setNumericOnly(true);
-        getEditText().setHint(setting.defaultValue);
     }
 
     @Override
@@ -38,10 +32,33 @@ public final class StoryItemCountPreference extends EditTextPref implements Text
     }
 
     @Override
-    protected void onBindDialogView(View view) {
-        super.onBindDialogView(view);
-        int defaultCount = Integer.parseInt(setting.defaultValue);
-        if (Pref.parseStoryItemCount(getText(), defaultCount) == defaultCount) getEditText().setText("");
+    public String getText() {
+        return Integer.toString(Pref.storyItemCount(setting));
+    }
+
+    @Override
+    String valueForSave(String input) {
+        int count = Pref.parseStoryItemCount(input.isEmpty() ? setting.defaultValue : input, -1);
+        if (count < 1) return null;
+
+        if (setting == Settings.FILTER_STORY_MIN_STORY_ITEMS) {
+            if (count > Pref.storyItemCount(Settings.FILTER_STORY_MAX_STORY_ITEMS)) return null;
+        } else if (count < Pref.storyItemCount(Settings.FILTER_STORY_MIN_STORY_ITEMS)) {
+            return null;
+        }
+        String value = Integer.toString(count);
+        return value.equals(setting.defaultValue) ? "" : value;
+    }
+}
+
+abstract class StoryNumberPreference extends EditTextPref implements TextWatcher {
+    StoryNumberPreference(Context context, StringSetting setting, String title) {
+        super(context);
+        setKey(setting.key);
+        setTitle(title);
+        setDialogTitle(title);
+        setNumericOnly(true);
+        getEditText().setHint(setting.defaultValue);
     }
 
     @Override
@@ -63,18 +80,7 @@ public final class StoryItemCountPreference extends EditTextPref implements Text
         ((AlertDialog) getDialog()).getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(canSave);
     }
 
-    // Null rejects the edit. An empty string keeps the default without storing a fixed count.
-    private String valueForSave(String input) {
-        int count = Pref.parseStoryItemCount(input.isEmpty() ? setting.defaultValue : input, -1);
-        if (count < 1) return null;
-
-        if (setting == Settings.FILTER_STORY_MIN_STORY_ITEMS) {
-            if (count > Pref.storyItemCount(Settings.FILTER_STORY_MAX_STORY_ITEMS)) return null;
-        } else if (count < Pref.storyItemCount(Settings.FILTER_STORY_MIN_STORY_ITEMS)) {
-            return null;
-        }
-        return input.isEmpty() ? "" : Integer.toString(count);
-    }
+    abstract String valueForSave(String input);
 
     @Override
     protected void onDialogClosed(boolean positiveResult) {

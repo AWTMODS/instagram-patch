@@ -70,6 +70,7 @@ val settingsResourcePatch =
                     "awt_settings_shortcut_foreground.xml",
                     "awt_ghost_icon.xml",
                 ),
+                ResourceGroup("color", "awt_settings_shortcut_gradient.xml"),
                 ResourceGroup(
                     "raw",
                     "awt_tabler_icons_license.txt",

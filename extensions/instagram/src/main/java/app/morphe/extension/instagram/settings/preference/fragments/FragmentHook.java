@@ -32,8 +32,14 @@ public class FragmentHook {
             actionBarTitleKey = "awt_category_distraction_free";
         }else if(key.equals(Constants.AWT_FRAGMENT_FOCUS_LOCK)){
             actionBarTitleKey = "awt_focus_lock";
-        }else if(key.equals(Constants.AWT_FRAGMENT_MISC)){
-            actionBarTitleKey = "awt_category_misc";
+        }else if(key.equals(Constants.AWT_FRAGMENT_APPEARANCE)){
+            actionBarTitleKey = "awt_category_appearance";
+        }else if(key.equals(Constants.AWT_FRAGMENT_PROFILE)){
+            actionBarTitleKey = "awt_navigation_tab_profile";
+        }else if(key.equals(Constants.AWT_FRAGMENT_POSTS)){
+            actionBarTitleKey = "awt_category_posts";
+        }else if(key.equals(Constants.AWT_FRAGMENT_REELS)){
+            actionBarTitleKey = "awt_navigation_tab_reels";
         }else if(key.equals(Constants.AWT_FRAGMENT_DOWNLOAD_MEDIA)){
             actionBarTitleKey = "awt_category_downloads";
         }else if(key.equals(Constants.AWT_FRAGMENT_NAV_BTNS)){

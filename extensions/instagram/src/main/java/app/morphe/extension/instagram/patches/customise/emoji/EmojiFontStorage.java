@@ -34,7 +34,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 
 public final class EmojiFontStorage {
-    private static final String FILE_NAME = "piko_emoji_font.ttf";
+    private static final String FILE_NAME = "awt_emoji_font.ttf";
     private static final long MAX_SIZE_BYTES = 300L * 1024 * 1024;
     private static final String HASH_ATTRIBUTE = "user.piko.emoji.sha256";
 
@@ -50,7 +50,7 @@ public final class EmojiFontStorage {
 
         LoadedFont(Typeface typeface, String hash) {
             this.typeface = typeface;
-            this.suffix = "-piko-" + hash;
+            this.suffix = "-awt-" + hash;
         }
     }
 

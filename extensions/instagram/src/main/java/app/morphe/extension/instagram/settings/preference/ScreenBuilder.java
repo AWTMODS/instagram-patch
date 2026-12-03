@@ -59,8 +59,14 @@ public class ScreenBuilder {
             linksSection();
         } else if (Constants.AWT_FRAGMENT_DISTRACTION_FREE.equals(fragmentName)) {
             distractionFreeSection();
-        } else if (Constants.AWT_FRAGMENT_MISC.equals(fragmentName)) {
-            buildMiscSection();
+        } else if (Constants.AWT_FRAGMENT_APPEARANCE.equals(fragmentName)) {
+            buildAppearanceSection();
+        } else if (Constants.AWT_FRAGMENT_PROFILE.equals(fragmentName)) {
+            buildProfileSection();
+        } else if (Constants.AWT_FRAGMENT_POSTS.equals(fragmentName)) {
+            buildPostsSection();
+        } else if (Constants.AWT_FRAGMENT_REELS.equals(fragmentName)) {
+            buildReelsSection();
         } else if (Constants.AWT_FRAGMENT_DOWNLOAD_MEDIA.equals(fragmentName)) {
             buildDownloadSection();
         } else if (Constants.AWT_FRAGMENT_NAV_BTNS.equals(fragmentName)) {
@@ -403,6 +409,15 @@ public class ScreenBuilder {
                     )
             );
         }
+        if (SettingsStatus.pauseReelsWatchHistory) {
+            addPreference(
+                    helper.switchPreference(
+                            str("awt_pause_reels_watch_history"),
+                            "",
+                            Settings.PAUSE_REELS_WATCH_HISTORY
+                    )
+            );
+        }
         if (SettingsStatus.viewLiveAnonymously) {
             addPreference(
                     helper.switchPreference(
@@ -729,10 +744,7 @@ public class ScreenBuilder {
         }
     }
 
-    public void buildMiscSection() {
-        if (!(SettingsStatus.miscSection())) return;
-
-        // PreferenceCategory category= addCategory(str("awt_category_misc"));
+    private void buildAppearanceSection() {
         if (MaterialYouTheme.isAmoledAvailable()) {
             addPreference(
                     helper.availableWhen(
@@ -772,15 +784,18 @@ public class ScreenBuilder {
                     )
             );
         }
-        if (SettingsStatus.moreOptionsOnPost) {
+        if (SettingsStatus.removeEmptyBottomSpace) {
             addPreference(
                     helper.switchPreference(
-                            str("awt_enable_more_options_on_post"),
-                            str("awt_enable_more_options_on_post_desc"),
-                            Settings.ENABLE_MORE_OPTIONS_ON_POST
+                            str("awt_remove_empty_bottom_space"),
+                            "",
+                            Settings.REMOVE_EMPTY_BOTTOM_SPACE
                     )
             );
         }
+    }
+
+    private void buildProfileSection() {
         if (SettingsStatus.followBackIndicator) {
             addPreference(
                     helper.switchPreference(
@@ -814,12 +829,17 @@ public class ScreenBuilder {
                     )
             );
         }
-        if (SettingsStatus.resumeReelsAfterScrolling) {
-            addPreference(helper.switchPreference(
-                    str("awt_resume_reels_after_scrolling"),
-                    str("awt_resume_reels_after_scrolling_desc"),
-                    Settings.RESUME_REELS_AFTER_SCROLLING
-            ));
+    }
+
+    private void buildPostsSection() {
+        if (SettingsStatus.moreOptionsOnPost) {
+            addPreference(
+                    helper.switchPreference(
+                            str("awt_enable_more_options_on_post"),
+                            str("awt_enable_more_options_on_post_desc"),
+                            Settings.ENABLE_MORE_OPTIONS_ON_POST
+                    )
+            );
         }
         if (SettingsStatus.improveImageViewing) {
             addPreference(
@@ -839,14 +859,15 @@ public class ScreenBuilder {
                     )
             );
         }
-        if (SettingsStatus.removeEmptyBottomSpace) {
-            addPreference(
-                    helper.switchPreference(
-                            str("awt_remove_empty_bottom_space"),
-                            "",
-                            Settings.REMOVE_EMPTY_BOTTOM_SPACE
-                    )
-            );
+    }
+
+    private void buildReelsSection() {
+        if (SettingsStatus.resumeReelsAfterScrolling) {
+            addPreference(helper.switchPreference(
+                    str("awt_resume_reels_after_scrolling"),
+                    str("awt_resume_reels_after_scrolling_desc"),
+                    Settings.RESUME_REELS_AFTER_SCROLLING
+            ));
         }
     }
 
@@ -870,8 +891,12 @@ public class ScreenBuilder {
     }
 
     public void buildDownloadSection() {
-        if (SettingsStatus.downloadMedia || SettingsStatus.saveMediaCommentButton) {
+        boolean mediaDownloads = SettingsStatus.downloadMedia || SettingsStatus.saveMediaCommentButton;
+        if (mediaDownloads) {
             addInternalDownloadPreferences();
+        }
+        if (mediaDownloads || SettingsStatus.downloadVoiceMessage) {
+            addDownloadFilePreferences(mediaDownloads);
         }
         if (!SettingsStatus.downloadWithExternalDownloader) return;
 
@@ -966,7 +991,9 @@ public class ScreenBuilder {
                         Settings.EMBED_DOWNLOAD_METADATA
                 )
         );
+    }
 
+    private void addDownloadFilePreferences(boolean showNameTemplate) {
         addPreference(
                 helper.listPreference(
                         str("awt_download_conflict_policy"),
@@ -975,13 +1002,15 @@ public class ScreenBuilder {
                 )
         );
 
-        addPreference(
-                helper.downloadFileNameTemplatePreference(
-                        str("awt_download_file_name_template"),
-                        Pref.downloadFileNameTemplate(),
-                        Settings.DOWNLOAD_FILE_NAME_TEMPLATE
-                )
-        );
+        if (showNameTemplate) {
+            addPreference(
+                    helper.downloadFileNameTemplatePreference(
+                            str("awt_download_file_name_template"),
+                            Pref.downloadFileNameTemplate(),
+                            Settings.DOWNLOAD_FILE_NAME_TEMPLATE
+                    )
+            );
+        }
 
         addPreference(
                 helper.buttonPreference(
@@ -1078,77 +1107,7 @@ public class ScreenBuilder {
     }
 
     public void aboutSection(TreeMap<String, Boolean> flags) {
-
-        String appVersionText = String.format(str("awt_app_version"), Utils.getAppVersionName());
-        String patchVersionText = String.format(str("awt_patch_version"), Utils.getPatchesReleaseVersion());
-
-        addPreference(
-                helper.buttonPreference(
-                        appVersionText,
-                        "",
-                        Constants.AWT_APP_VERSION_PREFERENCE
-                )
-        );
-
-        addPreference(
-                helper.buttonPreference(
-                        patchVersionText,
-                        "",
-                        Constants.AWT_PATCH_VERSION_PREFERENCE
-                )
-        );
-
-        addPreference(
-                helper.buttonPreference(
-                        str("awt_export_pref"),
-                        "",
-                        "awt_export_pref"
-                )
-        );
-
-        addPreference(
-                helper.buttonPreference(
-                        str("awt_import_pref"),
-                        "",
-                        "awt_import_pref"
-                )
-        );
-
-        addPreference(
-                helper.buttonPreference(
-                        str("awt_reset_pref"),
-                        "",
-                        "awt_reset_pref"
-                )
-        );
-
-        addPreference(
-                helper.switchPreference(
-                        str("awt_debug"),
-                        str("awt_debug_desc"),
-                        Settings.AWT_DEBUG
-                )
-        );
-
-        PreferenceCategory category = addCategory(str("awt_patch_info_title"));
-        category.setKey(Constants.AWT_PATCH_INFO_PREFERENCE_CATEGORY);
-        String enabledStr = str("awt_patch_enabled");
-        String disabledStr = str("awt_patch_disabled");
-
-        for (Map.Entry<String, Boolean> entry : flags.entrySet()) {
-            String resName = entry.getKey();
-            boolean sts = (boolean) entry.getValue();
-            String status = sts ? enabledStr : disabledStr;
-
-            addPreference(category,
-                    helper.buttonPreference(
-                            resName,
-                            status,
-                            resName
-                    )
-            );
-        }
-
+        addPreference(new AboutPreference(context));
     }
 
     public void storySection() {
@@ -1201,10 +1160,9 @@ public class ScreenBuilder {
         }
         if (SettingsStatus.customiseStoryRingSize) {
             addPreference(
-                    helper.editTextNumPreference(
+                    new StoryRingSizePreference(context,
                             str("awt_customise_story_ring_size"),
-                            str("awt_customise_story_ring_size_desc"),
-                            Settings.CUSTOMISE_STORY_RING_SIZE
+                            str("awt_customise_story_ring_size_desc")
                     )
             );
         }
@@ -1231,6 +1189,16 @@ public class ScreenBuilder {
             );
         }
 
+        if (SettingsStatus.distractionFreeSection()){
+            addPreference(
+                    helper.categoryPreference(
+                            str("awt_category_distraction_free"),
+                            "",
+                            Constants.AWT_FRAGMENT_DISTRACTION_FREE
+                    )
+            );
+        }
+
         if (SettingsStatus.ghostSection()){
             addPreference(
                     helper.categoryPreference(
@@ -1251,12 +1219,52 @@ public class ScreenBuilder {
             );
         }
 
+        if (SettingsStatus.profileSection()){
+            addPreference(
+                    helper.categoryPreference(
+                            str("awt_navigation_tab_profile"),
+                            "",
+                            Constants.AWT_FRAGMENT_PROFILE
+                    )
+            );
+        }
+
+        if (SettingsStatus.postsSection()){
+            addPreference(
+                    helper.categoryPreference(
+                            str("awt_category_posts"),
+                            "",
+                            Constants.AWT_FRAGMENT_POSTS
+                    )
+            );
+        }
+
+        if (SettingsStatus.resumeReelsAfterScrolling){
+            addPreference(
+                    helper.categoryPreference(
+                            str("awt_navigation_tab_reels"),
+                            "",
+                            Constants.AWT_FRAGMENT_REELS
+                    )
+            );
+        }
+
         if (SettingsStatus.storySection()){
             addPreference(
                     helper.categoryPreference(
                             str("awt_category_story"),
                             "",
                             Constants.AWT_FRAGMENT_STORY
+                    )
+            );
+        }
+
+        if (SettingsStatus.instantsDownload){
+            addPreference(
+                    helper.categoryPreference(
+                            str("awt_instants_title"),
+                            "",
+                            Constants.AWT_FRAGMENT_INSTANTS
                     )
             );
         }
@@ -1271,26 +1279,6 @@ public class ScreenBuilder {
             );
         }
 
-        if (SettingsStatus.distractionFreeSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_distraction_free"),
-                            "",
-                            Constants.AWT_FRAGMENT_DISTRACTION_FREE
-                    )
-            );
-        }
-
-        if (SettingsStatus.miscSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_misc"),
-                            "",
-                            Constants.AWT_FRAGMENT_MISC
-                    )
-            );
-        }
-
         if (SettingsStatus.downloadSection()){
             addPreference(
                     helper.categoryPreference(
@@ -1301,12 +1289,12 @@ public class ScreenBuilder {
             );
         }
 
-        if (SettingsStatus.instantsDownload){
+        if (SettingsStatus.appearanceSection()){
             addPreference(
                     helper.categoryPreference(
-                            str("awt_instants_title"),
+                            str("awt_category_appearance"),
                             "",
-                            Constants.AWT_FRAGMENT_INSTANTS
+                            Constants.AWT_FRAGMENT_APPEARANCE
                     )
             );
         }

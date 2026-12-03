@@ -13,8 +13,6 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
 
-import java.lang.ref.WeakReference;
-
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.instagram.patches.customise.emoji.EmojiFontStorage;
@@ -113,9 +111,7 @@ public class ButtonPref extends Preference {
                         FragmentHook.startFragment(key);
 
                     } else if (key.equals("awt_rec_flags_refresh_file")) {
-                        RecommendedFlags.downloadRecommendedFlagsFile(
-                                recreateActivityOnComplete(context)
-                        );
+                        RecommendedFlags.downloadRecommendedFlagsFile();
                     }
                 } catch (Exception e) {
                     Utils.showToastShort(e.getMessage());
@@ -124,19 +120,6 @@ public class ButtonPref extends Preference {
                 return true;
             }
         });
-    }
-
-    private static Runnable recreateActivityOnComplete(Context context) {
-        if (!(context instanceof Activity)) {
-            return null;
-        }
-        WeakReference<Activity> activityReference = new WeakReference<>((Activity) context);
-        return () -> {
-            Activity activity = activityReference.get();
-            if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
-                activity.recreate();
-            }
-        };
     }
 
     @Override
@@ -213,10 +196,19 @@ public class ButtonPref extends Preference {
             return UI.DRAWABLE_LINK_ICON;
         }
         if (key.equals(Constants.AWT_FRAGMENT_DISTRACTION_FREE)) {
-            return UI.DRAWABLE_FRAME_CROSSED_ICON;
+            return UI.DRAWABLE_TARGET_ICON;
         }
-        if (key.equals(Constants.AWT_FRAGMENT_MISC)) {
-            return UI.DRAWABLE_SHAPES_ICON;
+        if (key.equals(Constants.AWT_FRAGMENT_APPEARANCE)) {
+            return UI.DRAWABLE_APPEARANCE_ICON;
+        }
+        if (key.equals(Constants.AWT_FRAGMENT_PROFILE)) {
+            return UI.DRAWABLE_PROFILE_ICON;
+        }
+        if (key.equals(Constants.AWT_FRAGMENT_POSTS)) {
+            return UI.DRAWABLE_POSTS_ICON;
+        }
+        if (key.equals(Constants.AWT_FRAGMENT_REELS)) {
+            return UI.DRAWABLE_REELS_ICON;
         }
         if (key.equals(Constants.AWT_FRAGMENT_DOWNLOAD_MEDIA)) {
             return UI.DRAWABLE_DOWNLOAD_ICON;
@@ -234,10 +226,10 @@ public class ButtonPref extends Preference {
             return UI.DRAWABLE_COLLECTIONS_ICON;
         }
         if (key.equals(Constants.AWT_FRAGMENT_DM)) {
-            return UI.DRAWABLE_SHARE_TO_DIRECT;
+            return UI.DRAWABLE_DM_ICON;
         }
         if (key.equals(Constants.AWT_FRAGMENT_FILTER_CONTENT)) {
-            return UI.DRAWABLE_SHARE_TO_REEL;
+            return UI.DRAWABLE_FILTER_ICON;
         }
         if(key.equals(Constants.AWT_FRAGMENT_INSTANTS)){
             return UI.DRAWABLE_INSTANTS_ICON;

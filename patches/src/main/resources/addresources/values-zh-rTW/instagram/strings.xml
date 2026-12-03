@@ -109,7 +109,8 @@
     <string name="awt_disable_double_tap_like_message">停用訊息雙擊按讚</string>
     <string name="awt_disable_double_tap_to_like">停用雙擊按讚</string>
     <!-- Miscellaneous Section -->
-    <string name="awt_category_misc">其他</string>
+    <string name="awt_category_appearance">外觀</string>
+    <string name="awt_category_posts">貼文</string>
     <string name="awt_material_you_title">Material You 模式</string>
     <string name="awt_amoled_title">AMOLED 純黑模式</string>
     <string name="awt_follow_back_indicator">顯示追蹤關係</string>
@@ -121,8 +122,8 @@
     <string name="awt_friendship_status">追蹤關係</string>
     <string name="awt_follow_list_non_follower_badge">啟用追蹤狀態指示器</string>
     <string name="awt_follow_list_non_follower_badge_desc">增加一個標籤顯示你正在追蹤的帳號是否追蹤你</string>
-    <string name="awt_resume_reels_after_scrolling">滑動返回後繼續播放 Reels</string>
-    <string name="awt_resume_reels_after_scrolling_desc">當您滑動回原先的 Reels 時，從上次中斷的地方繼續播放</string>
+    <string name="awt_resume_reels_after_scrolling">記住 Reels 的播放進度</string>
+    <string name="awt_resume_reels_after_scrolling_desc">當您滑動至其他 Reels 時，自動記住目前的播放進度</string>
     <string name="awt_improve_image_viewing">提高相片畫質</string>
     <string name="awt_improve_image_viewing_desc">從伺服器抓取最高解析度圖片。可能會降低效能、增加應用程式資料大小，或導致應用程式切換至舊版版面配置</string>
     <string name="awt_copy_comment">複製留言</string>
@@ -187,7 +188,7 @@
     <string name="awt_customise_story_timestamp">自訂限時動態的發佈時間格式</string>
     <string name="awt_customise_story_timestamp_desc">自訂限時動態發佈時間的顯示格式</string>
     <string name="awt_customise_story_ring_size">自訂限時動態外圈大小</string>
-    <string name="awt_customise_story_ring_size_desc">按百分比調整限時動態光圈尺寸（預設值：100）</string>
+    <string name="awt_customise_story_ring_size_desc">按百分比調整限時動態外圈大小</string>
     <string name="awt_disable_story_flipping">停用自動切換限時動態</string>
     <string name="awt_disable_story_flipping_desc">停用自動切換/移動至下一個限時動態</string>
     <string name="awt_loop_story">循環播放限時動態</string>
@@ -227,7 +228,6 @@
     <string name="awt_download_conflict_skip">略過已下載的媒體</string>
     <string name="awt_download_conflict_overwrite">覆寫現有檔案</string>
     <string name="awt_download_media_exists">媒體已存在</string>
-    <string name="awt_download_media_in_progress">媒體已在下載中</string>
     <string name="awt_download_file_name_template">檔案名稱格式</string>
     <string name="awt_download_file_name_template_invalid">無效的檔案名稱</string>
     <string name="awt_download_file_name_insert_token">插入 %1$s</string>
@@ -375,6 +375,9 @@
     <string name="awt_pref_delete_font_success">字型刪除成功</string>
     <string name="awt_pref_delete_font_fail">無法刪除該字型</string>
     <string name="awt_pref_delete_font_warn">未找到可刪除的自訂字型</string>
+    <string name="awt_emoji_font">表情符號字型</string>
+    <string name="awt_pref_add_emoji">新增表情符號</string>
+    <string name="awt_pref_delete_emoji">刪除表情符號</string>
     <string name="awt_use_system_font">使用系統字型</string>
     <string name="awt_use_system_font_desc">僅在下方未加入字型檔時生效。加入字型檔後，會優先使用該字型。</string>
     <!-- Developer Options Section -->
@@ -450,9 +453,9 @@
     <string name="awt_user_type_unverified">未驗證使用者</string>
     <string name="awt_user_type_verified">已驗證使用者</string>
     <string name="awt_filter_story_minimum_item_count">限時動態最少則數</string>
-    <string name="awt_filter_story_minimum_item_count_desc">少於 X 個項目的限時動態將會隱藏（預設值：1）</string>
+    <string name="awt_filter_story_minimum_item_count_desc">若帳號的限時動態少於 X 則，將隱藏整組限時動態</string>
     <string name="awt_filter_story_maximum_item_count">限時動態最多則數</string>
-    <string name="awt_filter_story_maximum_item_count_desc">多於 X 個項目的限時動態將會隱藏（預設值：9999）</string>
+    <string name="awt_filter_story_maximum_item_count_desc">若帳號的限時動態多於 X 則，將隱藏整組限時動態</string>
     <!-- Save Instants -->
     <string name="awt_instants_download">儲存 Instants</string>
     <string name="awt_instants_download_desc">在檢視只能看一次的 Instants 時自動擷取，方便日後從「檢視已儲存的 Instants」重新查看或下載。</string>

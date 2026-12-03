@@ -42,6 +42,10 @@ public class SettingsStatus {
     public static void viewStoriesAnonymously() {
         viewStoriesAnonymously = true;
     }
+    public static boolean pauseReelsWatchHistory = false;
+    public static void pauseReelsWatchHistory() {
+        pauseReelsWatchHistory = true;
+    }
     public static boolean viewLiveAnonymously = false;
     public static void viewLiveAnonymously() {
         viewLiveAnonymously = true;
@@ -67,7 +71,7 @@ public class SettingsStatus {
         saveDeletedMessages = true;
     }
     public static boolean ghostSection() {
-        return (viewStoriesAnonymously || viewLiveAnonymously || disableScreenshotDetection || disableTypingStatus || viewDmAnonymously || markAsReadAfterReply);
+        return (viewStoriesAnonymously || pauseReelsWatchHistory || viewLiveAnonymously || disableScreenshotDetection || disableTypingStatus || viewDmAnonymously || markAsReadAfterReply);
     }
 
     //DM section
@@ -213,7 +217,6 @@ public class SettingsStatus {
         return (hideReelsFollowButton || disableDoubleTapLike || hideHiddenRequests || hideNotesTray || disableHighlights || disableStories || disableExplore || disableComments || hideStoriesTray || limitFollowingFeed || hideFeedPosts || disableVideoAutoplay || disableDiscoverPeople || hideGroupCreationOnSharesheet || hideReshareButton || hideSaveButtons || hideLikes || hideShareButton || disableReelsScrolling || disableSwipeToCreate || focusLock);
     }
 
-    //Misc section.
     public static boolean changeLikeAnimation = false;
     public static void changeLikeAnimation() { changeLikeAnimation = true; }
     public static boolean followBackIndicator = false;
@@ -238,10 +241,15 @@ public class SettingsStatus {
     public static void moreOptionsOnPost() { moreOptionsOnPost = true; }
     public static boolean moreOptionsOnProfile = false;
     public static void moreOptionsOnProfile() { moreOptionsOnProfile = true; }
-    public static boolean miscSection() {
-        return moreOptionsOnPost || changeLikeAnimation || removeEmptyBottomSpace || copyCommentButton
-                || improveImageViewing || resumeReelsAfterScrolling || followBackIndicator || followListNonFollowerBadge
-                || fontSection() || MaterialYouTheme.isAmoledAvailable() || MaterialYouTheme.isMaterialYouAvailable();
+    public static boolean appearanceSection() {
+        return changeLikeAnimation || removeEmptyBottomSpace || fontSection()
+                || MaterialYouTheme.isAmoledAvailable() || MaterialYouTheme.isMaterialYouAvailable();
+    }
+    public static boolean profileSection() {
+        return followBackIndicator || followListNonFollowerBadge;
+    }
+    public static boolean postsSection() {
+        return moreOptionsOnPost || improveImageViewing || copyCommentButton;
     }
 
     //Font section.
@@ -268,7 +276,9 @@ public class SettingsStatus {
     public static void downloadVoiceMessage() { downloadVoiceMessage = true; }
     public static boolean downloadWithExternalDownloader = false;
     public static void downloadWithExternalDownloader() { downloadWithExternalDownloader = true; }
-    public static boolean downloadSection(){return (SettingsStatus.downloadMedia || saveMediaCommentButton || SettingsStatus.downloadWithExternalDownloader);}
+    public static boolean downloadSection() {
+        return downloadMedia || saveMediaCommentButton || downloadVoiceMessage || downloadWithExternalDownloader;
+    }
 
     //Instants Section
     public static boolean instantsDownload = false;
@@ -356,6 +366,7 @@ public class SettingsStatus {
         FLAGS.put(str("awt_disable_typing_status"),SettingsStatus.disableTypingStatus);
         FLAGS.put(str("awt_view_live_anonymously"),SettingsStatus.viewLiveAnonymously);
         FLAGS.put(str("awt_view_stories_anonymously"),SettingsStatus.viewStoriesAnonymously);
+        FLAGS.put(str("awt_pause_reels_watch_history"), SettingsStatus.pauseReelsWatchHistory);
         FLAGS.put(str("awt_instants_title"),SettingsStatus.instantsDownload);
 
         FLAGS.put(str("awt_sanitize_share_links"),SettingsStatus.sanitizeShareLinks);

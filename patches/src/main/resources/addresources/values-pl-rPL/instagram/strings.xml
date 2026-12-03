@@ -109,7 +109,8 @@
     <string name="awt_disable_double_tap_like_message">Wyłącz polubienie wiadomości podwójnym dotknięciem</string>
     <string name="awt_disable_double_tap_to_like">Wyłącz polubienie podwójnym dotknięciem</string>
     <!-- Miscellaneous Section -->
-    <string name="awt_category_misc">Różne</string>
+    <string name="awt_category_appearance">Wygląd</string>
+    <string name="awt_category_posts">Posty</string>
     <string name="awt_material_you_title">Material You</string>
     <string name="awt_amoled_title">AMOLED</string>
     <string name="awt_follow_back_indicator">Włącz wskaźnik statusu relacji</string>
@@ -121,8 +122,8 @@
     <string name="awt_friendship_status">Status znajomości</string>
     <string name="awt_follow_list_non_follower_badge">Pokaż nieobserwujących na liście Obserwowani</string>
     <string name="awt_follow_list_non_follower_badge_desc">Dodaje plakietkę do wierszy na twojej liście Obserwowani dla kont, które nie obserwują cię zwrotnie</string>
-    <string name="awt_resume_reels_after_scrolling">Wznawiaj rolki po przewinięciu</string>
-    <string name="awt_resume_reels_after_scrolling_desc">Kontynuuj odtwarzanie rolki od momentu, w którym zostało przerwane, gdy przewiniesz do niej z powrotem</string>
+    <string name="awt_resume_reels_after_scrolling">Zapamiętaj moment odtwarzania w rolkach</string>
+    <string name="awt_resume_reels_after_scrolling_desc">Zapamiętuje moment odtwarzania po przewinięciu do innej rolki</string>
     <string name="awt_improve_image_viewing">Popraw jakość obrazów</string>
     <string name="awt_improve_image_viewing_desc">Pobiera z serwera obrazy w maksymalnej rozdzielczości. Może obniżyć wydajność, zwiększyć rozmiar danych aplikacji lub spowodować przełączenie aplikacji na starszy układ</string>
     <string name="awt_copy_comment">Kopiuj komentarz</string>
@@ -187,7 +188,7 @@
     <string name="awt_customise_story_timestamp">Dostosuj format czasu relacji</string>
     <string name="awt_customise_story_timestamp_desc">Zmienia format wyświetlania czasu publikacji relacji</string>
     <string name="awt_customise_story_ring_size">Dostosuj rozmiar obwódki relacji</string>
-    <string name="awt_customise_story_ring_size_desc">Zmień rozmiar obwódki relacji w procentach (domyślnie: 100)</string>
+    <string name="awt_customise_story_ring_size_desc">Zmień rozmiar obwódki relacji w procentach</string>
     <string name="awt_disable_story_flipping">Wyłącz automatyczne przełączanie relacji</string>
     <string name="awt_disable_story_flipping_desc">Blokuje automatyczne przejście do następnej relacji po zakończeniu obecnej</string>
     <string name="awt_loop_story">Zapętl relację</string>
@@ -227,7 +228,6 @@
     <string name="awt_download_conflict_skip">Pomiń już pobrane multimedia</string>
     <string name="awt_download_conflict_overwrite">Nadpisz istniejący plik</string>
     <string name="awt_download_media_exists">Multimedia już istnieją</string>
-    <string name="awt_download_media_in_progress">Multimedia są już pobierane</string>
     <string name="awt_download_file_name_template">Format nazwy pliku</string>
     <string name="awt_download_file_name_template_invalid">Nieprawidłowa nazwa pliku</string>
     <string name="awt_download_file_name_insert_token">Wstaw %1$s</string>
@@ -375,6 +375,9 @@
     <string name="awt_pref_delete_font_success">Czcionka została pomyślnie usunięta</string>
     <string name="awt_pref_delete_font_fail">Nie udało się usunąć czcionki</string>
     <string name="awt_pref_delete_font_warn">Nie znaleziono czcionki do usunięcia</string>
+    <string name="awt_emoji_font">Czcionka emotikon</string>
+    <string name="awt_pref_add_emoji">Dodaj emotikony</string>
+    <string name="awt_pref_delete_emoji">Usuń emotikony</string>
     <string name="awt_use_system_font">Użyj czcionki systemowej</string>
     <string name="awt_use_system_font_desc">Działa tylko wtedy, gdy poniżej nie dodano pliku czcionki. Dodanie własnego pliku nadpisuje to ustawienie.</string>
     <!-- Developer Options Section -->
@@ -450,9 +453,9 @@
     <string name="awt_user_type_unverified">Niezweryfikowani użytkownicy</string>
     <string name="awt_user_type_verified">Zweryfikowani użytkownicy</string>
     <string name="awt_filter_story_minimum_item_count">Minimalna liczba elementów relacji</string>
-    <string name="awt_filter_story_minimum_item_count_desc">Relacje mające mniej niż x elementów zostaną ukryte (domyślnie 1)</string>
+    <string name="awt_filter_story_minimum_item_count_desc">Relacje zawierające mniej niż x elementów zostaną ukryte</string>
     <string name="awt_filter_story_maximum_item_count">Maksymalna liczba elementów relacji</string>
-    <string name="awt_filter_story_maximum_item_count_desc">Relacje mające więcej niż x elementów zostaną ukryte (domyślnie 9999)</string>
+    <string name="awt_filter_story_maximum_item_count_desc">Relacje zawierające więcej niż x elementów zostaną ukryte</string>
     <!-- Save Instants -->
     <string name="awt_instants_download">Zapisuj Instants</string>
     <string name="awt_instants_download_desc">Przechwytuj jednorazowe Instants podczas ich wyświetlania, aby móc je później obejrzeć i pobrać z poziomu \"Wyświetl zapisane Instants\".</string>
@@ -536,7 +539,7 @@
     <string name="awt_rec_flag_77064_name" formatted="false">"Wyświetlaj nazwę użytkownika zamiast pseudonimu"</string>
     <string name="awt_rec_flag_77064_desc" formatted="false">"w powiadomieniach i wiadomościach prywatnych"</string>
     <string name="awt_rec_flag_91066_name" formatted="false">"Nowy wygląd ustawień powiadomień"</string>
-    <string name="awt_rec_flag_127260_name" formatted="false">"Wysyłaj szybkie reakcje emotek po przytrzymaniu przycisku polubienia relacji"</string>
+    <string name="awt_rec_flag_127260_name" formatted="false">"Wysyłaj szybkie reakcje emotikonami po przytrzymaniu przycisku polubienia relacji"</string>
     <string name="awt_rec_flag_group_aa5ee1635c3d9669b9fc4b82e2cf511b_name" formatted="false">"Pokazuj punkty wejścia i podpowiedzi Meta AI"</string>
     <string name="awt_rec_flag_group_aa5ee1635c3d9669b9fc4b82e2cf511b_desc" formatted="false">"Wyłącz, aby ukryć punkty wejścia i podpowiedzi Meta AI"</string>
     <string name="awt_rec_flag_group_07c8e3234c2abbfa9b05d389252b1e48_name" formatted="false">"Ukryj dodatkowe podpowiedzi i punkty wejścia Meta AI"</string>

@@ -23,7 +23,6 @@
     <!-- Distraction-Free Section -->
     <string name="awt_disable_explore">تعطيل صفحة الإستكشاف</string>
     <!-- Miscellaneous Section -->
-    <string name="awt_category_misc">اخرى</string>
     <string name="awt_fbi_follows_you">يتابعك</string>
     <string name="awt_copy_comment">نسخ التعليق</string>
     <string name="awt_copy_username">نسخ إسم المستخدم</string>

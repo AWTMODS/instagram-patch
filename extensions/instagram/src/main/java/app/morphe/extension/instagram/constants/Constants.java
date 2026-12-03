@@ -28,7 +28,6 @@ public class Constants {
     // https://www.instagram.com/reel/<short code>/
     // https://www.instagram.com/stories/<user name>/<post id>
     public static final String REC_FLAGS = AWT + "_recommended_flags_v3";
-    public static final String INSTAGRAM_SHARE_LINK = "https://www.instagram.com/%s/%s/";
     public static final String AWT_MAPPINGS_PATH = "https://github.com/AWTMODS/instagram-patch/raw/refs/heads/main/docs/mappings/";
 
     public static final String AB_SETTINGS_ICON = "SETTINGS_ICON";

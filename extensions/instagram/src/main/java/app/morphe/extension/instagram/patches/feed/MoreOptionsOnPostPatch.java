@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -24,6 +24,7 @@ import app.morphe.extension.instagram.patches.download.DownloadUtils;
 import app.morphe.extension.instagram.entity.InstagramDialogBox;
 import app.morphe.extension.instagram.entity.MediaData;
 import app.morphe.extension.instagram.entity.UserData;
+import app.morphe.extension.instagram.utils.InstaUtils;
 import app.morphe.extension.instagram.utils.Pref;
 
 import com.instagram.common.session.UserSession;
@@ -70,7 +71,7 @@ public class MoreOptionsOnPostPatch {
 
                         }
                         if (stringToCopy != null && stringToCopy.length() > 0) {
-                            Utils.setClipboard(stringToCopy);
+                            InstaUtils.setClipboard(stringToCopy);
                             Utils.showToastShort(str("awt_copied"));
                         }
                     } catch (Exception e) {

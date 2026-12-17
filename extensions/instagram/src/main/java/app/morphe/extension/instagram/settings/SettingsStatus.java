@@ -1,11 +1,17 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
 */
 
 package app.morphe.extension.instagram.settings;
 
+import android.content.Context;
+
+import app.morphe.extension.instagram.patches.comment.CopyMediaImage;
+import app.morphe.extension.instagram.patches.customise.appicon.AppIcons;
+import app.morphe.extension.instagram.patches.dm.HiddenChats;
+import app.morphe.extension.instagram.patches.navigation.NavigationBarPatch;
 import app.morphe.extension.instagram.theme.MaterialYouTheme;
 import java.util.TreeMap;
 import static app.morphe.extension.instagram.utils.IgStr.str;
@@ -84,7 +90,10 @@ public class SettingsStatus {
     public static boolean inboxLock = false;
     public static void inboxLock() { inboxLock = true; }
     public static boolean hiddenChats = false;
-    public static void hiddenChats() { hiddenChats = true; }
+    public static void hiddenChats() {
+        hiddenChats = true;
+        HiddenChats.init();
+    }
     public static boolean sendKeyboardGifs = false;
     public static void sendKeyboardGifs() { sendKeyboardGifs = true; }
     public static boolean dmSection(){ return markChatAsRead || unlimitedReplaysOnEphemeralMedia || saveDeletedMessages || inboxLock || hiddenChats || disableDisappearingMessagesGesture || sendKeyboardGifs ;}
@@ -102,6 +111,10 @@ public class SettingsStatus {
     public static void disableStoryFlipping() {
         disableStoryFlipping = true;
     }
+    public static boolean disableStorySwipeUpReply = false;
+    public static void disableStorySwipeUpReply() {
+        disableStorySwipeUpReply = true;
+    }
     public static boolean loopStory = false;
     public static void loopStory() {
         loopStory = true;
@@ -113,7 +126,7 @@ public class SettingsStatus {
         hideStoryFollowButton = true;
     }
     public static boolean storySection() {
-        return (customiseStoryTimestamp || viewStoryMentions || disableStoryFlipping || loopStory || customiseStoryRingSize || hideStoryFollowButton);
+        return (customiseStoryTimestamp || viewStoryMentions || disableStoryFlipping || disableStorySwipeUpReply || loopStory || customiseStoryRingSize || hideStoryFollowButton);
     }
 
     //Links section.
@@ -214,17 +227,26 @@ public class SettingsStatus {
         hideReshareButton = true;
     }
     public static boolean distractionFreeSection() {
-        return (hideReelsFollowButton || disableDoubleTapLike || hideHiddenRequests || hideNotesTray || disableHighlights || disableStories || disableExplore || disableComments || hideStoriesTray || limitFollowingFeed || hideFeedPosts || disableVideoAutoplay || disableDiscoverPeople || hideGroupCreationOnSharesheet || hideReshareButton || hideSaveButtons || hideLikes || hideShareButton || disableReelsScrolling || disableSwipeToCreate || focusLock);
+        return (hideReelsFollowButton || disableDoubleTapLike || hideHiddenRequests || hideNotesTray || disableHighlights || disableStories || disableExplore || disableComments || hideStoriesTray || limitFollowingFeed || hideFeedPosts || disableVideoAutoplay || disableDiscoverPeople || recommendedFlags || hideGroupCreationOnSharesheet || hideReshareButton || hideSaveButtons || hideLikes || hideShareButton || disableReelsScrolling || disableSwipeToCreate || focusLock);
     }
 
     public static boolean changeLikeAnimation = false;
     public static void changeLikeAnimation() { changeLikeAnimation = true; }
+    public static boolean changeAppIcon = false;
+    public static void changeAppIcon() { changeAppIcon = true; }
+    public static boolean canChangeAppIcon(Context context) {
+        return changeAppIcon && AppIcons.isSupported(context);
+    }
     public static boolean followBackIndicator = false;
     public static void followBackIndicator() { followBackIndicator = true; }
     public static boolean followListNonFollowerBadge = false;
     public static void followListNonFollowerBadge() { followListNonFollowerBadge = true; }
     public static boolean resumeReelsAfterScrolling = false;
     public static void resumeReelsAfterScrolling() { resumeReelsAfterScrolling = true; }
+    public static boolean hideReelsCommentBar = false;
+    public static void hideReelsCommentBar() {
+        hideReelsCommentBar = true;
+    }
     public static boolean improveImageViewing = false;
     public static void improveImageViewing() {
         improveImageViewing = true;
@@ -232,6 +254,15 @@ public class SettingsStatus {
     public static boolean copyCommentButton = false;
     public static void copyCommentButton() {
         copyCommentButton = true;
+    }
+    public static boolean copyMediaCommentButton = false;
+    public static void copyMediaCommentButton() {
+        copyMediaCommentButton = true;
+        CopyMediaImage.cleanupOnStartup();
+    }
+    public static boolean saveMediaCommentButton = false;
+    public static void saveMediaCommentButton() {
+        saveMediaCommentButton = true;
     }
     public static boolean removeEmptyBottomSpace = false;
     public static void removeEmptyBottomSpace() {
@@ -241,15 +272,17 @@ public class SettingsStatus {
     public static void moreOptionsOnPost() { moreOptionsOnPost = true; }
     public static boolean moreOptionsOnProfile = false;
     public static void moreOptionsOnProfile() { moreOptionsOnProfile = true; }
-    public static boolean appearanceSection() {
+    public static boolean appearanceSection(Context context) {
         return changeLikeAnimation || removeEmptyBottomSpace || fontSection()
-                || MaterialYouTheme.isAmoledAvailable() || MaterialYouTheme.isMaterialYouAvailable();
+                || MaterialYouTheme.isAmoledAvailable() || MaterialYouTheme.isMaterialYouAvailable()
+                || canChangeAppIcon(context);
     }
     public static boolean profileSection() {
         return followBackIndicator || followListNonFollowerBadge;
     }
     public static boolean postsSection() {
-        return moreOptionsOnPost || improveImageViewing || copyCommentButton;
+        return moreOptionsOnPost || improveImageViewing || copyCommentButton
+                || copyMediaCommentButton || saveMediaCommentButton;
     }
 
     //Font section.
@@ -262,10 +295,6 @@ public class SettingsStatus {
     //Download section.
     public static boolean downloadMedia = false;
     public static void downloadMedia() {downloadMedia = true;}
-     public static boolean saveMediaCommentButton = false;
-    public static void saveMediaCommentButton() {
-        saveMediaCommentButton = true;
-    }
     public static boolean feedDownloadButton = false;
     public static void feedDownloadButton() {feedDownloadButton = true;}
     public static boolean reelDownloadButton = false;
@@ -288,7 +317,11 @@ public class SettingsStatus {
 
     //Navigation Section
     public static boolean hideNavigationButtons = false;
-    public static void hideNavigationButtons() { hideNavigationButtons = true; }
+    public static void hideNavigationButtons() {
+        // Registering the callback during navigation patch initialization avoids an extra Instagram startup hook.
+        if (!hideNavigationButtons) NavigationBarPatch.registerStartupFeed();
+        hideNavigationButtons = true;
+    }
 
     // Developer section.
     public static boolean enableDeveloperOptions = false;
@@ -320,6 +353,7 @@ public class SettingsStatus {
         FLAGS.put(str("awt_disable_video_autoplay"),SettingsStatus.disableVideoAutoplay);
         FLAGS.put(str("awt_remove_empty_bottom_space"),SettingsStatus.removeEmptyBottomSpace);
         FLAGS.put(str("awt_save_media_comment"),SettingsStatus.saveMediaCommentButton);
+        FLAGS.put(str("awt_copy_media_comment"), SettingsStatus.copyMediaCommentButton);
         FLAGS.put(str("awt_copy_comment"),SettingsStatus.copyCommentButton);
         FLAGS.put(str("awt_hide_reshare_button"),SettingsStatus.hideReshareButton);
         FLAGS.put(str("awt_hide_save_buttons"), SettingsStatus.hideSaveButtons);
@@ -327,12 +361,14 @@ public class SettingsStatus {
         FLAGS.put(str("awt_hide_share_button"), SettingsStatus.hideShareButton);
         FLAGS.put(str("awt_improve_image_viewing"),SettingsStatus.improveImageViewing);
         FLAGS.put(str("awt_resume_reels_after_scrolling"), SettingsStatus.resumeReelsAfterScrolling);
+        FLAGS.put(str("awt_hide_reels_comment_bar"), SettingsStatus.hideReelsCommentBar);
         FLAGS.put(str("awt_unlimited_replays"),SettingsStatus.unlimitedReplaysOnEphemeralMedia);
         FLAGS.put(str("awt_disable_disappearing_messages_gesture"), SettingsStatus.disableDisappearingMessagesGesture);
         FLAGS.put(str("awt_send_keyboard_gifs"), SettingsStatus.sendKeyboardGifs);
 
         FLAGS.put(str("awt_customise_story_timestamp"),SettingsStatus.customiseStoryTimestamp);
         FLAGS.put(str("awt_disable_story_flipping"),SettingsStatus.disableStoryFlipping);
+        FLAGS.put(str("awt_disable_story_swipe_up_reply"), SettingsStatus.disableStorySwipeUpReply);
         FLAGS.put(str("awt_loop_story"),SettingsStatus.loopStory);
         FLAGS.put(str("awt_hide_story_follow_button"),SettingsStatus.hideStoryFollowButton);
         FLAGS.put(str("awt_view_story_mentions"),SettingsStatus.viewStoryMentions);
@@ -340,6 +376,7 @@ public class SettingsStatus {
         FLAGS.put(str("awt_disable_discover_people"),SettingsStatus.disableDiscoverPeople);
         FLAGS.put(str("awt_customise_story_ring_size"),SettingsStatus.customiseStoryRingSize);
 
+        FLAGS.put(str("awt_app_icon"), SettingsStatus.changeAppIcon);
         FLAGS.put(str("awt_change_like_animation"),SettingsStatus.changeLikeAnimation);
         FLAGS.put(str("awt_inbox_lock"),SettingsStatus.inboxLock);
         FLAGS.put(str("awt_hidden_chats"),SettingsStatus.hiddenChats);

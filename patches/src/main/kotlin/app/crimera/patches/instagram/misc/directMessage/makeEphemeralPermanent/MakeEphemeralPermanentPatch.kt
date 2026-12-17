@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -19,7 +19,6 @@ import app.crimera.patches.instagram.utils.typeReference
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
@@ -30,13 +29,12 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.string
-import app.morphe.patcher.util.getFreeRegisterProvider
+import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.util.indexOfFirstInstructionReversedOrThrow
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION = "$PATCHES_DESCRIPTOR/dm/EphemeralMediaPatch;"
@@ -46,17 +44,12 @@ internal object EphemeralMediaJsonParserFingerprint : Fingerprint(
     returnType = "Ljava/lang/Object;",
     parameters = listOf("L"),
     filters = listOf(
-        // The key switch of the parser loop.
-        opcode(Opcode.IF_EQ),
-        methodCall(returnType = "Ljava/lang/String;", location = MatchAfterImmediately()),
-        opcode(Opcode.MOVE_RESULT_OBJECT, MatchAfterImmediately()),
-        methodCall(definingClass = "Ljava/lang/String;", name = "hashCode", location = MatchAfterImmediately()),
-        string("url_expire_at_secs"),
-        fieldAccess(opcode = Opcode.IPUT_OBJECT, type = "Ljava/lang/Long;"),
-        string("tap_models"),
+        string("seen_count"),
         string("view_mode"),
         fieldAccess(opcode = Opcode.IPUT_OBJECT, type = "Ljava/lang/String;"),
-        string("seen_count"),
+        string("tap_models"),
+        string("url_expire_at_secs"),
+        fieldAccess(opcode = Opcode.IPUT_OBJECT, type = "Ljava/lang/Long;"),
         opcode(Opcode.RETURN_OBJECT),
     ),
 )
@@ -89,19 +82,18 @@ val makeEphemeralPermanentPatch =
 
             EphemeralMediaJsonParserFingerprint.let {
                 markServerResponseParsers(it.method.parameterTypes.single().toString())
-                if (it.method.implementation!!.registerCount > 16) {
-                    throw PatchException("Ephemeral parser argument requires a range invoke")
-                }
-                val ifEq = it.instructionMatches.first()
+                val viewModeField = it.instructionMatches[2].fieldReference
                 val expireAtField = it.instructionMatches[5].fieldReference
-                val viewModeField = it.instructionMatches[8].fieldReference
-                val ephemeralMediaRegister = it.instructionMatches.last().getInstruction<OneRegisterInstruction>().registerA
-                val (registerA, registerB) = ifEq.instruction.registersUsed
+                val result = it.instructionMatches.last()
+                val ephemeralMediaRegister = result.instruction.registersUsed.single()
+                if (it.method.implementation!!.registerCount > 16 || ephemeralMediaRegister < 2) {
+                    throw PatchException("Expected two free low registers at the ephemeral parser return")
+                }
 
-                it.method.addInstructionsWithLabels(
-                    ifEq.index,
+                // The parser jumps to the populated object return and has an earlier null return.
+                it.method.addInstructionsAtControlFlowLabel(
+                    result.index,
                     """
-                    if-ne v$registerA, v$registerB, :awt
 
                     iget-object v0, v$ephemeralMediaRegister, $expireAtField
                     iget-object v1, v$ephemeralMediaRegister, $viewModeField
@@ -110,9 +102,7 @@ val makeEphemeralPermanentPatch =
                     move-result-object v1
 
                     iput-object v1, v$ephemeralMediaRegister, $viewModeField
-                    return-object v$ephemeralMediaRegister
                     """.trimIndent(),
-                    ExternalLabel("awt", it.method.getInstruction(ifEq.index)),
                 )
             }
             // The parameters sit above v15, so they are copied to v0 and v1 (unused at the start) to be passed on.
@@ -197,31 +187,25 @@ private fun suppressEphemeralMediaReceipts() {
         returnType = "Z",
         parameters = listOf(USER_MODEL_CLASS_NAME),
     ).method
-    val unreadRegister = unseen.getFreeRegisterProvider(index = 0, numberOfFreeRegistersNeeded = 1).getFreeRegister()
-    unseen.addInstructionsWithLabels(
+    unseen.addInstructions(
         0,
         """
         invoke-static {p0, p1}, $EXTENSION->wasEphemeralMediaViewed(Ljava/lang/Object;Ljava/lang/Object;)Z
-        move-result v$unreadRegister
-        if-eqz v$unreadRegister, :awt_native_unread
-        const/4 v$unreadRegister, 0x0
-        return v$unreadRegister
+        move-result t0
+        if-eqz t0, :awt_native_unread
+        const/4 t0, 0x0
+        return t0
         """.trimIndent(),
         ExternalLabel("awt_native_unread", unseen.getInstruction(0)),
     )
 
-    val register = producer.getFreeRegisterProvider(
-        index = index,
-        numberOfFreeRegistersNeeded = 1,
-        *intArrayOf(itemRegister, sessionRegister),
-    ).getFreeRegister()
     // Stop before enqueueing: returning from the network handler would leave its queued task unfinished.
-    producer.addInstructionsWithLabels(
+    producer.addInstructions(
         index,
         """
         invoke-static {v$sessionRegister, v$itemRegister}, $EXTENSION->shouldSuppressEphemeralMediaReceipt(${USER_SESSION_CLASS}Ljava/lang/Object;)Z
-        move-result v$register
-        if-eqz v$register, :awt_send_receipt
+        move-result t0
+        if-eqz t0, :awt_send_receipt
         return-void
         """.trimIndent(),
         ExternalLabel("awt_send_receipt", producer.getInstruction(index)),

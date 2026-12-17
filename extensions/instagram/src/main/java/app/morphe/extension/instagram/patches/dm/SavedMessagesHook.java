@@ -34,8 +34,8 @@ public class SavedMessagesHook {
     private static android.os.HandlerThread sWorkerThread;
     private static android.os.Handler sWorker;
 
-    private static void piko(String message) {
-        android.util.Log.e("piko", message);
+    private static void awt(String message) {
+        android.util.Log.e("awt", message);
     }
 
     public static void openDeletedMessages(Context context) {
@@ -44,7 +44,7 @@ public class SavedMessagesHook {
             if (context == null) return;
             ActivityHook.startDeletedMessagesActivity(context);
         } catch (Exception e) {
-            piko("SavedMessagesHook.openDeletedMessages: " + e);
+            awt("SavedMessagesHook.openDeletedMessages: " + e);
         }
     }
 
@@ -112,7 +112,7 @@ public class SavedMessagesHook {
 
     private static synchronized android.os.Handler getWorker() {
         if (sWorker == null) {
-            sWorkerThread = new android.os.HandlerThread("piko-dm-hook");
+            sWorkerThread = new android.os.HandlerThread("awt-dm-hook");
             sWorkerThread.start();
             sWorker = new android.os.Handler(sWorkerThread.getLooper());
         }
@@ -242,7 +242,7 @@ public class SavedMessagesHook {
             db.upsertMessage(serverId, clientContext, threadId, senderId,
                     senderUsername, content, type, timestamp);
         } catch (Exception e) {
-            piko("SavedMessagesHook.processReceivedItem: " + e);
+            awt("SavedMessagesHook.processReceivedItem: " + e);
         }
     }
 
@@ -312,7 +312,7 @@ public class SavedMessagesHook {
             manager.notify((int) (System.currentTimeMillis() & Integer.MAX_VALUE),
                     InboxLock.hideNotification(notification));
         } catch (Exception e) {
-            piko("SavedMessagesHook.notifyDeletion: " + e);
+            awt("SavedMessagesHook.notifyDeletion: " + e);
         }
     }
 
@@ -357,7 +357,7 @@ public class SavedMessagesHook {
             if (!shouldCaptureStored(db.getSenderId(messageId), myUserId())) return;
             markDeletedAndNotify(db, messageId);
         } catch (Exception e) {
-            piko("SavedMessagesHook.processMessageHiddenFromDb: " + e);
+            awt("SavedMessagesHook.processMessageHiddenFromDb: " + e);
         }
     }
 }

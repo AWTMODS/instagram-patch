@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -7,6 +7,7 @@
 package app.morphe.extension.instagram.settings.preference.widgets;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.preference.Preference;
 import android.util.AttributeSet;
@@ -25,6 +26,7 @@ import app.morphe.extension.instagram.patches.devFlags.RecommendedFlags;
 import app.morphe.extension.instagram.constants.UI;
 import app.morphe.extension.instagram.utils.InstaUtils;
 import app.morphe.extension.instagram.patches.focusLock.FocusLockDialogs;
+import app.morphe.extension.instagram.patches.dm.HiddenChats;
 import app.morphe.extension.instagram.patches.dm.SavedMessagesHook;
 
 import static app.morphe.extension.instagram.utils.IgStr.str;
@@ -52,6 +54,14 @@ public class ButtonPref extends Preference {
         init();
     }
 
+
+    private void confirmFontDeletion(Runnable deleteFont) {
+        new AlertDialog.Builder(InstagramPreferenceStyle.dialogContext(context))
+                .setMessage(getTitle())
+                .setNegativeButton(str("awt_cancel"), null)
+                .setPositiveButton(str("awt_delete"), (dialog, which) -> deleteFont.run())
+                .show();
+    }
 
     private static void showFontDeleteResult(FontStorage.DeleteResult result) {
         Utils.showToastShort(str(
@@ -84,12 +94,12 @@ public class ButtonPref extends Preference {
                         FocusLockDialogs.onActionPressed(context, ButtonPref.this);
 
                     } else if (key.equals("awt_pref_delete_font")) {
-                        showFontDeleteResult(FontStorage.delete());
+                        confirmFontDeletion(() -> showFontDeleteResult(FontStorage.delete()));
                     } else if (key.equals("awt_pref_delete_emoji")) {
-                        Utils.runOnBackgroundThread(() -> {
+                        confirmFontDeletion(() -> Utils.runOnBackgroundThread(() -> {
                             FontStorage.DeleteResult result = EmojiFontStorage.delete();
                             Utils.runOnMainThread(() -> showFontDeleteResult(result));
-                        });
+                        }));
 
                     } else if (key.equals("awt_export_experiment_list")) {
                         InstaUtils.decompileExperiments(false);
@@ -103,6 +113,9 @@ public class ButtonPref extends Preference {
                     } else if (key.equals("awt_view_saved_instants")) {
                         ActivityHook.launchActivity(context,
                                 app.morphe.extension.instagram.patches.instants.InstantsVaultActivity.class);
+
+                    } else if (key.equals("view_hidden_chats")) {
+                        HiddenChats.open((Activity) context);
 
                     } else if (key.equals("view_deleted_messages")) {
                         SavedMessagesHook.openDeletedMessages(context);
@@ -163,6 +176,7 @@ public class ButtonPref extends Preference {
                 || key.equals("awt_pref_delete_font")
                 || key.equals("awt_pref_add_emoji")
                 || key.equals("awt_pref_delete_emoji")
+                || key.equals("view_hidden_chats")
                 || key.equals("view_deleted_messages")));
     }
 
@@ -214,7 +228,7 @@ public class ButtonPref extends Preference {
             return UI.DRAWABLE_DOWNLOAD_ICON;
         }
         if (key.equals(Constants.AWT_FRAGMENT_NAV_BTNS)) {
-            return UI.DRAWABLE_STACK_ICON;
+            return UI.DRAWABLE_NAVIGATION_ICON;
         }
         if (key.equals(Constants.AWT_FRAGMENT_DEV_OPTIONS)) {
             return UI.DRAWABLE_GEAR_ICON;

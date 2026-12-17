@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
 */
@@ -60,9 +60,6 @@ public class ListPref extends ListPreference {
             if (key == Settings.CUSTOMISE_STORY_TIMESTAMP.key) {
                 entries = ResourceUtils.getStringArray("awt_array_customise_story_timestamp");
                 entriesValues = ResourceUtils.getStringArray("awt_array_customise_story_timestamp_val");
-            } else if (key == Settings.HIDDEN_CHATS_TAPS.key) {
-                entries = ResourceUtils.getStringArray("awt_array_hidden_chats_taps");
-                entriesValues = entries;
             } else if (Settings.DOWNLOAD_CONFLICT_POLICY.key.equals(key)) {
                 entries = ResourceUtils.getStringArray("awt_array_download_conflict_policy");
                 entriesValues = ResourceUtils.getStringArray("awt_array_download_conflict_policy_val");

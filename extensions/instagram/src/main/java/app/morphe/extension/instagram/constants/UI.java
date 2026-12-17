@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -42,24 +42,25 @@ public class UI {
     public static final String DRAWABLE_INFO_ICON = "instagram_info_outline_24";
     public static final String DRAWABLE_DEBUG_ICON = "instagram_app_instagram_pano_outline_24";
     public static final String DRAWABLE_BLUB_ICON = "instagram_bulb_outline_24";
-    public static final String DRAWABLE_GEAR_ICON = "fb_ic_settings_outline_24";
+    public static final String DRAWABLE_GEAR_ICON = "threads_icons_cotton_gear_outline_24";
     public static final String DRAWABLE_ADS_ICON = "instagram_ads_outline_24";
     public static final String DRAWABLE_GHOST_ICON = "awt_ghost_icon";
-    public static final String DRAWABLE_STACK_ICON = "fb_ic_changed_beliefs_outline_24";
+    public static final String DRAWABLE_NAVIGATION_ICON = "awt_navigation_bar_icon";
     public static final String DRAWABLE_HISTORY_ICON = "instagram_history_outline_24";
     public static final String DRAWABLE_STORY_ICON = "instagram_story_outline_24";
     public static final String DRAWABLE_APPEARANCE_ICON = "instagram_palette_outline_24";
     public static final String DRAWABLE_PROFILE_ICON = "instagram_user_outline_24";
-    public static final String DRAWABLE_POSTS_ICON = "fb_ic_post_outline_24";
+    public static final String DRAWABLE_USER_UNFOLLOW_ICON = "instagram_user_unfollow_outline_24";
+    public static final String DRAWABLE_POSTS_ICON = "instagram_text_post_outline_24";
     public static final String DRAWABLE_REELS_ICON = "instagram_reels_prism_outline_24";
     public static final String DRAWABLE_TARGET_ICON = "instagram_target_outline_24";
-    public static final String DRAWABLE_LINK_ICON = "fb_ic_link_outline_24";
+    public static final String DRAWABLE_LINK_ICON = "instagram_link_outline_24";
     public static final String DRAWABLE_COLLECTIONS_ICON = "instagram_collections_pano_outline_24";
     public static final String DRAWABLE_EYE_STROKE_ICON = "design_ic_visibility_off";
     public static final String DRAWABLE_EYE_ICON = "design_ic_visibility";
     public static final String DRAWABLE_INSTANTS_ICON = "instagram_app_instants_outline_24";
     public static final String DRAWABLE_DM_ICON = "instagram_direct_prism_outline_24";
-    public static final String DRAWABLE_FILTER_ICON = "fb_ic_filter_sliders_outline_24";
+    public static final String DRAWABLE_FILTER_ICON = "instagram_sliders_outline_24";
     public static final String DRAWABLE_ARROW_BACK =
             "instagram_arrow_left_pano_outline_24";
     public static final String DRAWABLE_SEARCH = "instagram_search_outline_24";
@@ -110,7 +111,7 @@ public class UI {
     public static int getBackgroundColor() {
         int primaryBackground = getThemedColour("igds_color_primary_background");
         return isDarkMode()
-                ? ResourceUtils.getColor("igds_prism_black", primaryBackground)
+                ? ResourceUtils.getColor("camera_settings_background", primaryBackground)
                 : primaryBackground;
     }
 
@@ -194,6 +195,7 @@ public class UI {
             if (imageView == null) {
                 return;
             }
+            imageView.setContentDescription(str("awt_title_settings"));
 
             Context context = viewGroup.getContext();
             boolean isFirstTime = Pref.firstTimeAwt();
@@ -204,10 +206,6 @@ public class UI {
         } catch (Exception e) {
             Logger.printException(() -> "Failed awtSettingsGear: ", e);
         }
-    }
-
-    public static void pikoSettingsGear(ViewGroup viewGroup) {
-        awtSettingsGear(viewGroup);
     }
 
     public static void restartDialogBox(Context context) {
@@ -295,6 +293,10 @@ public class UI {
             button.startPulseAnimation();
             Pref.setFirstTimeAwt(false);
         }
+    }
+
+    public static void pikoSettingsGear(ViewGroup viewGroup) {
+        awtSettingsGear(viewGroup);
     }
 
     public static void pikoSettingsButton(ViewGroup viewGroup, int bottomMargin) throws Exception {

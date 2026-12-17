@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
 */
@@ -17,7 +17,14 @@ import app.morphe.extension.instagram.settings.preference.RecommendedFlagsScreen
 @SuppressWarnings("deprecation")
 public class FragmentHook {
 
-    public static void startFragment(String key){
+    public static void startFragment(String key) {
+        String titleKey = titleKeyForFragment(key);
+        if (titleKey != null) {
+            ActivityHook.startAwtActivity(key, titleKey);
+        }
+    }
+
+    public static String titleKeyForFragment(String key) {
         String actionBarTitleKey = null;
 
         if(key.equals(Constants.AWT_FRAGMENT_ADS)){
@@ -62,13 +69,11 @@ public class FragmentHook {
             actionBarTitleKey = "awt_category_font";
         }
 
-        if(actionBarTitleKey!=null){
-            ActivityHook.startPikoActivity(key,actionBarTitleKey);
-        }
+        return actionBarTitleKey;
     }
 
     public static void startSettings(){
-        ActivityHook.startPikoActivity(Constants.AWT_FRAGMENT_SETTINGS,"awt_title_settings");
+        ActivityHook.startAwtActivity(Constants.AWT_FRAGMENT_SETTINGS,"awt_title_settings");
     }
 
 }

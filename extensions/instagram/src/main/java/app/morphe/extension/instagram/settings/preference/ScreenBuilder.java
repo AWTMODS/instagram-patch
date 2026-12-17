@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -29,6 +29,7 @@ import app.morphe.extension.instagram.patches.focusLock.FocusLockTargets;
 import app.morphe.extension.instagram.settings.SettingsStatus;
 import app.morphe.extension.instagram.settings.BooleanSetting;
 import app.morphe.extension.instagram.settings.Settings;
+import app.morphe.extension.instagram.settings.preference.fragments.FragmentHook;
 import app.morphe.extension.instagram.settings.preference.widgets.*;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.instagram.utils.Pref;
@@ -104,8 +105,6 @@ public class ScreenBuilder {
         addPreference(null, pref);
     }
 
-    // Adding preference category might be used in the future
-    // to segregate the preference inside the fragment
     private void addPreference(PreferenceCategory category, Preference pref) {
         if (category != null) {
             category.addPreference(pref);
@@ -191,7 +190,6 @@ public class ScreenBuilder {
     public void buildDeveloperSection() {
         if (!(SettingsStatus.developerOptionsSection())) return;
 
-        // PreferenceCategory category= addCategory(str("awt_category_dev_options"));
         if (SettingsStatus.recommendedFlags) {
             addPreference(
                     helper.buttonPreference(
@@ -249,7 +247,7 @@ public class ScreenBuilder {
                     )
             );
 
-            if(Pref.pikoDebug()) {
+            if(Pref.awtDebug()) {
                 addPreference(
                         helper.buttonPreference(
                                 str("awt_export_experiment_list"),
@@ -349,10 +347,10 @@ public class ScreenBuilder {
             );
             addPreference(
                     helper.availableWhen(
-                            helper.listPreference(
-                                    str("awt_hidden_chats_taps"),
-                                    str("awt_hidden_chats_taps_desc"),
-                                    Settings.HIDDEN_CHATS_TAPS
+                            helper.buttonPreference(
+                                    str("awt_view_hidden_chats"),
+                                    "",
+                                    "view_hidden_chats"
                             ),
                             () -> SharedPref.getBooleanPref(Settings.HIDDEN_CHATS)
                     )
@@ -389,8 +387,6 @@ public class ScreenBuilder {
 
     public void ghostSection() {
         if (!(SettingsStatus.ghostSection())) return;
-
-        // PreferenceCategory category= addCategory(str("awt_category_ghost"));
 
         addPreference(
                 helper.switchPreference(
@@ -473,7 +469,6 @@ public class ScreenBuilder {
     public void linksSection() {
         if (!(SettingsStatus.linksSection())) return;
 
-        // PreferenceCategory category= addCategory(str("awt_category_links"));
         if (SettingsStatus.openLinksExternally) {
             addPreference(
                     helper.switchPreference(
@@ -505,8 +500,6 @@ public class ScreenBuilder {
 
     public void distractionFreeSection() {
         if (!(SettingsStatus.distractionFreeSection())) return;
-
-        // PreferenceCategory category= addCategory(str("awt_category_distraction_free"));
 
         if (SettingsStatus.focusLock) {
             addPreference(
@@ -583,14 +576,14 @@ public class ScreenBuilder {
                     Settings.LIMIT_FOLLOWING_FEED
             );
         }
-        if (SettingsStatus.disableDiscoverPeople) {
-            addPreference(
-                    helper.switchPreference(
-                            str("awt_disable_discover_people"),
-                            "",
-                            Settings.DISABLE_DISCOVER_PEOPLE
-                    )
-            );
+        if (SettingsStatus.disableDiscoverPeople || SettingsStatus.recommendedFlags) {
+            BooleanSetting setting = Settings.hideSuggestedAccounts();
+            SwitchPref hideSuggested = new SwitchPref(context);
+            hideSuggested.setKey(setting.key);
+            hideSuggested.setTitle(str("awt_disable_discover_people"));
+            // A framework default would be saved on first display and outlive this patch configuration.
+            hideSuggested.setChecked(setting.defaultValue);
+            addPreference(hideSuggested);
         }
         if (SettingsStatus.disableReelsScrolling) {
             addLockableSwitch(
@@ -622,19 +615,19 @@ public class ScreenBuilder {
         }
         if (SettingsStatus.hideLikes) {
             addPreference(
-                    helper.switchPreference(
+                    helper.multiSelectListPref(
                             str("awt_hide_likes"),
                             "",
-                            Settings.HIDE_LIKES
+                            Settings.HIDE_LIKE_BUTTON_SURFACES
                     )
             );
         }
         if (SettingsStatus.hideShareButton) {
             addPreference(
-                    helper.switchPreference(
+                    helper.multiSelectListPref(
                             str("awt_hide_share_button"),
                             "",
-                            Settings.HIDE_SHARE_BUTTON
+                            Settings.HIDE_SHARE_BUTTON_SURFACES
                     )
             );
         }
@@ -649,10 +642,10 @@ public class ScreenBuilder {
         }
         if (SettingsStatus.hideReshareButton) {
             addPreference(
-                    helper.switchPreference(
+                    helper.multiSelectListPref(
                             str("awt_hide_reshare_button"),
                             "",
-                            Settings.HIDE_RESHARE_BUTTON
+                            Settings.HIDE_RESHARE_BUTTON_SURFACES
                     )
             );
         }
@@ -706,11 +699,8 @@ public class ScreenBuilder {
     }
 
     /**
-     * The Focus Lock screen: what to hold, for how long, and the lock itself.
-     *
-     * The picker lists the same settings as the Distraction free screen, by the same names, so
-     * it is obvious what each entry will do. Everything except the action row is disabled while
-     * the lock is on, since changing it then would defeat the point.
+     * The picker offers only targets this build can lock. While a lock is active, its duration
+     * and selected targets stay fixed so the lock cannot be weakened from this screen.
      */
     public void buildFocusLockSection() {
         if (!SettingsStatus.focusLock) return;
@@ -745,6 +735,9 @@ public class ScreenBuilder {
     }
 
     private void buildAppearanceSection() {
+        if (SettingsStatus.canChangeAppIcon(context)) {
+            addPreference(new AppIconPreference(context));
+        }
         if (MaterialYouTheme.isAmoledAvailable()) {
             addPreference(
                     helper.availableWhen(
@@ -763,6 +756,12 @@ public class ScreenBuilder {
                             str("awt_material_you_title"),
                             "",
                             Settings.MATERIAL_YOU_THEME
+                    )
+            );
+            addPreference(
+                    helper.availableWhen(
+                            new SeedColorPreference(context, str("awt_material_you_seed_title")),
+                            MaterialYouTheme::isMaterialYouEnabled
                     )
             );
         }
@@ -859,6 +858,24 @@ public class ScreenBuilder {
                     )
             );
         }
+        if (SettingsStatus.copyMediaCommentButton) {
+            addPreference(
+                    helper.switchPreference(
+                            str("awt_copy_media_comment"),
+                            str("awt_copy_media_comment_desc"),
+                            Settings.COMMENT_COPY_MEDIA_BUTTON
+                    )
+            );
+        }
+        if (SettingsStatus.saveMediaCommentButton) {
+            addPreference(
+                    helper.switchPreference(
+                            str("awt_save_media_comment"),
+                            str("awt_save_media_comment_desc"),
+                            Settings.COMMENT_SAVE_MEDIA_BUTTON
+                    )
+            );
+        }
     }
 
     private void buildReelsSection() {
@@ -867,6 +884,13 @@ public class ScreenBuilder {
                     str("awt_resume_reels_after_scrolling"),
                     str("awt_resume_reels_after_scrolling_desc"),
                     Settings.RESUME_REELS_AFTER_SCROLLING
+            ));
+        }
+        if (SettingsStatus.hideReelsCommentBar) {
+            addPreference(helper.switchPreference(
+                    str("awt_hide_reels_comment_bar"),
+                    str("awt_hide_reels_comment_bar_desc"),
+                    Settings.HIDE_REELS_COMMENT_BAR
             ));
         }
     }
@@ -934,15 +958,6 @@ public class ScreenBuilder {
                     helper.availableWhen(
                             new DownloadButtonPreference(context),
                             () -> SharedPref.getBooleanPref(Settings.ENABLE_DOWNLOAD)
-                    )
-            );
-        }
-        if (SettingsStatus.saveMediaCommentButton) {
-            addPreference(
-                    helper.switchPreference(
-                            str("awt_save_media_comment"),
-                            str("awt_save_media_comment_desc"),
-                            Settings.COMMENT_SAVE_MEDIA_BUTTON
                     )
             );
         }
@@ -1140,6 +1155,15 @@ public class ScreenBuilder {
                     )
             );
         }
+        if (SettingsStatus.disableStorySwipeUpReply) {
+            addPreference(
+                    helper.switchPreference(
+                            str("awt_disable_story_swipe_up_reply"),
+                            "",
+                            Settings.DISABLE_STORY_SWIPE_UP_REPLY
+                    )
+            );
+        }
         if (SettingsStatus.loopStory) {
             addPreference(
                     helper.switchPreference(
@@ -1168,174 +1192,74 @@ public class ScreenBuilder {
         }
     }
 
+    private void addHomeCategory(String key) {
+        addPreference(helper.categoryPreference(str(FragmentHook.titleKeyForFragment(key)), "", key));
+    }
+
     public void buildSettingsPage() {
         if (SettingsStatus.adsSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_ads"),
-                            "",
-                            Constants.AWT_FRAGMENT_ADS
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_ADS);
         }
 
         if (SettingsStatus.filterContentSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_filter_content"),
-                            "",
-                            Constants.AWT_FRAGMENT_FILTER_CONTENT
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_FILTER_CONTENT);
         }
 
         if (SettingsStatus.distractionFreeSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_distraction_free"),
-                            "",
-                            Constants.AWT_FRAGMENT_DISTRACTION_FREE
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_DISTRACTION_FREE);
         }
 
         if (SettingsStatus.ghostSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_ghost"),
-                            "",
-                            Constants.AWT_FRAGMENT_GHOST
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_GHOST);
         }
 
         if (SettingsStatus.dmSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_dm"),
-                            "",
-                            Constants.AWT_FRAGMENT_DM
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_DM);
         }
 
         if (SettingsStatus.profileSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_navigation_tab_profile"),
-                            "",
-                            Constants.AWT_FRAGMENT_PROFILE
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_PROFILE);
         }
 
         if (SettingsStatus.postsSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_posts"),
-                            "",
-                            Constants.AWT_FRAGMENT_POSTS
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_POSTS);
         }
 
-        if (SettingsStatus.resumeReelsAfterScrolling){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_navigation_tab_reels"),
-                            "",
-                            Constants.AWT_FRAGMENT_REELS
-                    )
-            );
+        if (SettingsStatus.resumeReelsAfterScrolling || SettingsStatus.hideReelsCommentBar) {
+            addHomeCategory(Constants.AWT_FRAGMENT_REELS);
         }
 
         if (SettingsStatus.storySection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_story"),
-                            "",
-                            Constants.AWT_FRAGMENT_STORY
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_STORY);
         }
 
         if (SettingsStatus.instantsDownload){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_instants_title"),
-                            "",
-                            Constants.AWT_FRAGMENT_INSTANTS
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_INSTANTS);
         }
 
         if (SettingsStatus.linksSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_links"),
-                            "",
-                            Constants.AWT_FRAGMENT_LINKS
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_LINKS);
         }
 
         if (SettingsStatus.downloadSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_downloads"),
-                            "",
-                            Constants.AWT_FRAGMENT_DOWNLOAD_MEDIA
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_DOWNLOAD_MEDIA);
         }
 
-        if (SettingsStatus.appearanceSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_appearance"),
-                            "",
-                            Constants.AWT_FRAGMENT_APPEARANCE
-                    )
-            );
+        if (SettingsStatus.appearanceSection(context)) {
+            addHomeCategory(Constants.AWT_FRAGMENT_APPEARANCE);
         }
 
-        addPreference(
-                helper.categoryPreference(
-                        str("awt_category_action_bar"),
-                        "",
-                        Constants.AWT_FRAGMENT_ACTION_BAR
-                )
-        );
+        addHomeCategory(Constants.AWT_FRAGMENT_ACTION_BAR);
 
         if (SettingsStatus.hideNavigationButtons){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_navigation_tabs"),
-                            "",
-                            Constants.AWT_FRAGMENT_NAV_BTNS
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_NAV_BTNS);
         }
 
         if (SettingsStatus.developerOptionsSection()){
-            addPreference(
-                    helper.categoryPreference(
-                            str("awt_category_dev_options"),
-                            "",
-                            Constants.AWT_FRAGMENT_DEV_OPTIONS
-                    )
-            );
+            addHomeCategory(Constants.AWT_FRAGMENT_DEV_OPTIONS);
         }
 
-        addPreference(
-                helper.categoryPreference(
-                        str("awt_category_about"),
-                        "",
-                        Constants.AWT_FRAGMENT_ABOUT
-                )
-        );
+        addHomeCategory(Constants.AWT_FRAGMENT_ABOUT);
 
     }
-
-    //end
 }

@@ -4,6 +4,14 @@ plugins {
 
 group = "crimera"
 
+// Gradle orders smali's commit hashes as versions, so older transitive revisions can win.
+val smaliRevision = libs.versions.smali.get()
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "com.github.MorpheApp.smali") useVersion(smaliRevision)
+    }
+}
+
 patches {
     about {
         name = "Awt"
@@ -39,6 +47,13 @@ dependencies {
 }
 
 tasks {
+    processResources {
+        from(rootProject.file("NOTICE"))
+        from(rootProject.file("extensions/instagram/src/main/java/app/morphe/extension/instagram/theme/mcu/LICENSE")) {
+            into("licenses/material-color-utilities")
+        }
+    }
+
     matching { it.name == "check" || it.name == "buildAndroid" || it.name == "jar" }.configureEach {
         dependsOn("animalsnifferMain")
     }

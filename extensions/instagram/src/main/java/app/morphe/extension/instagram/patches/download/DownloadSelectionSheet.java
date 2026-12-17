@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -43,6 +43,7 @@ import app.morphe.extension.instagram.constants.UI;
 import app.morphe.extension.instagram.entity.ImageData;
 import app.morphe.extension.instagram.entity.MediaData;
 import app.morphe.extension.instagram.settings.preference.widgets.InstagramPreferenceStyle;
+import app.morphe.extension.instagram.utils.InstaUtils;
 import app.morphe.extension.instagram.utils.MediaUrls;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -242,7 +243,7 @@ final class DownloadSelectionSheet {
             try {
                 String url = item.getMediaLink();
                 if (url == null || url.isEmpty()) throw new IllegalStateException("Missing media link");
-                Utils.setClipboard(MediaUrls.forViewing(url));
+                InstaUtils.setClipboard(MediaUrls.forViewing(url));
                 Utils.showToastShort(str("awt_copied_media_link"));
             } catch (Exception e) {
                 Logger.printException(() -> "Could not copy selected media link", e);

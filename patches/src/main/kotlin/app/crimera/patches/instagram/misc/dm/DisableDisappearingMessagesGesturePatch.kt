@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -13,14 +13,13 @@ import app.crimera.patches.instagram.utils.Constants.USER_SESSION_CLASS
 import app.crimera.patches.instagram.utils.enableSettings
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
-import app.morphe.patcher.util.findFreeRegister
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
@@ -66,16 +65,15 @@ val disableDisappearingMessagesGesturePatch = patch(
             val stateMatch = instructionMatches[1]
             val activeRegister = stateMatch.instruction.registersUsed.single()
             val index = stateMatch.index + 1
-            val scratchRegister = method.findFreeRegister(index)
 
             // Keep swipe-to-disable available; use Instagram's own gesture cleanup when inactive.
-            method.addInstructionsWithLabels(
+            method.addInstructions(
                 index,
                 """
                 if-nez v$activeRegister, :awt_continue
                 $PREF_CALL_DESCRIPTOR->disableDisappearingMessagesGesture()Z
-                move-result v$scratchRegister
-                if-nez v$scratchRegister, :awt_disable_gesture
+                move-result t0
+                if-nez t0, :awt_disable_gesture
                 """.trimIndent(),
                 ExternalLabel("awt_continue", method.getInstruction(index)),
                 ExternalLabel("awt_disable_gesture", method.getInstruction(instructionMatches.last().index)),

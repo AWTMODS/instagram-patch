@@ -126,7 +126,7 @@ public class FeedButton {
 
     public static void addFeedOverflowButton(Object buttonAdderObject, Object menuModel, ArrayList buttonlist){
         try {
-            if(Pref.pikoDebug()){
+            if(Pref.awtDebug()){
                 addButton(MediaOption$Option.AWT_DEBUG, str("awt_debug"), buttonAdderObject, menuModel, buttonlist);
             }
             if(Pref.enableDownload()) {

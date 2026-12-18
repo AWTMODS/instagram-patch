@@ -210,11 +210,11 @@ public class ActivityHook {
                 .commitAllowingStateLoss();
     }
 
-    public static void startPikoActivity(String fragment_name, String title) {
-        startPikoActivity(fragment_name, title, null);
+    public static void startAwtActivity(String fragment_name, String title) {
+        startAwtActivity(fragment_name, title, null);
     }
 
-    public static void startPikoActivity(String fragment_name, String title, String targetPreferenceKey) {
+    public static void startAwtActivity(String fragment_name, String title, String targetPreferenceKey) {
         Context context = AwtUtils.getContext();
         Intent intent = createProxyIntent(context);
         intent.putExtra(EXTRA_AWT_LAUNCH_TYPE, LAUNCH_TYPE_SETTINGS);
@@ -224,6 +224,14 @@ public class ActivityHook {
             intent.putExtra(Constants.AWT_SEARCH_TARGET_PREFERENCE_KEY, targetPreferenceKey);
         }
         launchActivity(context, intent);
+    }
+
+    public static void startPikoActivity(String fragment_name, String title) {
+        startAwtActivity(fragment_name, title, null);
+    }
+
+    public static void startPikoActivity(String fragment_name, String title, String targetPreferenceKey) {
+        startAwtActivity(fragment_name, title, targetPreferenceKey);
     }
 
     public static Intent createDeletedMessagesIntent(Context context) {

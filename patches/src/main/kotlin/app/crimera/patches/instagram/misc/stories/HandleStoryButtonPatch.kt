@@ -111,7 +111,7 @@ private fun patchStoryDialogPlayback() {
         filters = listOf(string("fragment_paused")),
     ).match()
 
-    val dialogOpen = ImmutableField(REEL_VIEWER, "pikoStoryDialogOpen", "Z",
+    val dialogOpen = ImmutableField(REEL_VIEWER, "awtStoryDialogOpen", "Z",
         AccessFlags.PUBLIC.value or AccessFlags.SYNTHETIC.value, null, emptySet(), emptySet())
     resume.classDef.fields.add(dialogOpen.toMutable())
     for ((name, target) in listOf("pauseViewer" to pause, "resumeViewer" to resume.originalMethod)) {

@@ -27,6 +27,7 @@ import app.morphe.extension.instagram.settings.preference.screens.DistractionFre
 import app.morphe.extension.instagram.settings.preference.screens.DmScreen;
 import app.morphe.extension.instagram.settings.preference.screens.DownloadScreen;
 import app.morphe.extension.instagram.settings.preference.screens.RecommendedFlagsScreen;
+import app.morphe.extension.instagram.settings.preference.widgets.AboutPreference;
 import app.morphe.extension.instagram.settings.preference.widgets.StoryItemCountPreference;
 import app.morphe.extension.instagram.settings.preference.widgets.StoryRingSizePreference;
 import app.morphe.extension.instagram.utils.Pref;

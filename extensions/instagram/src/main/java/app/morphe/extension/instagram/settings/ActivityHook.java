@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -9,6 +9,7 @@ package app.morphe.extension.instagram.settings;
 import static app.morphe.extension.instagram.utils.IgStr.str;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -17,23 +18,25 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.app.Fragment;
 import android.app.FragmentManager;
+import android.webkit.URLUtil;
 
 import app.morphe.extension.crimera.AwtUtils;
 import app.morphe.extension.crimera.legacydownloader.FolderPickerFragment;
 import app.morphe.extension.crimera.legacydownloader.StorageUtils;
+import app.morphe.extension.crimera.sheet.SheetUtils;
 import app.morphe.extension.instagram.constants.Constants;
 import app.morphe.extension.instagram.patches.dm.DeletedMessagesActivity;
 import app.morphe.extension.instagram.patches.instants.InstantsVaultActivity;
 import app.morphe.extension.instagram.settings.preference.fragments.BackupPrefFragment;
 import app.morphe.extension.instagram.settings.preference.fragments.RestorePrefFragment;
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.Utils;
 
 public class ActivityHook {
 
     private static final String PROXY_ACTIVITY_CLASS = "com.instagram.modal.ModalActivity";
     private static final String PROXY_TRANSPARENT_ACTIVITY_CLASS = "com.instagram.modal.TransparentModalActivity";
-    private static final String EXTRA_AWT = "awt";
-    private static final String EXTRA_PIKO = "piko";
+    private static final String EXTRA_PIKO = "awt";
     private static final String EXTRA_AWT_LAUNCH_TYPE = "awt_launch_type";
     private static final String EXTRA_SHORTCUT = "shortcut";
 
@@ -55,7 +58,7 @@ public class ActivityHook {
             return;
         }
         if (activityClass != null && activityClass.equals(SettingsActivity.class)) {
-            startPikoActivity(null, null);
+            startAwtActivity(null, null);
             return;
         }
         Intent intent = new Intent(context, activityClass);
@@ -64,7 +67,7 @@ public class ActivityHook {
 
     private static void launchActivity(Context context, Intent intent) {
         try {
-            Activity currentActivity = app.morphe.extension.shared.Utils.getActivity();
+            Activity currentActivity = Utils.getActivity();
             if (currentActivity != null && !currentActivity.isFinishing() && !currentActivity.isDestroyed()) {
                 currentActivity.startActivity(intent);
                 return;
@@ -84,7 +87,6 @@ public class ActivityHook {
     private static Intent createProxyIntent(Context context, String activityClass) {
         Intent intent = new Intent();
         intent.setClassName(context.getPackageName(), activityClass);
-        intent.putExtra(EXTRA_AWT, true);
         intent.putExtra(EXTRA_PIKO, true);
         intent.putExtra("fragment_arguments", new Bundle());
         return intent;
@@ -94,13 +96,13 @@ public class ActivityHook {
         return createProxyIntent(context, PROXY_ACTIVITY_CLASS);
     }
 
-    public static boolean isPikoIntent(Intent intent) {
+    public static boolean isAwtIntent(Intent intent) {
         if (intent == null) return false;
         try {
-            if (intent.getBooleanExtra(EXTRA_AWT, false) || intent.getBooleanExtra(EXTRA_PIKO, false)) return true;
+            if (intent.getBooleanExtra(EXTRA_PIKO, false)) return true;
         } catch (Throwable ignored) {}
         try {
-            if ("true".equalsIgnoreCase(intent.getStringExtra(EXTRA_AWT)) || "true".equalsIgnoreCase(intent.getStringExtra(EXTRA_PIKO))) return true;
+            if ("true".equalsIgnoreCase(intent.getStringExtra(EXTRA_PIKO))) return true;
         } catch (Throwable ignored) {}
         try {
             if (LAUNCH_TYPE_SETTINGS.equals(intent.getStringExtra(EXTRA_SHORTCUT))) return true;
@@ -110,12 +112,12 @@ public class ActivityHook {
 
     public static boolean isPiko(Activity activity) {
         if (activity == null) return false;
-        return isPikoIntent(activity.getIntent());
+        return isAwtIntent(activity.getIntent());
     }
 
     public static boolean create(Activity activity, Bundle savedInstanceState) {
         Intent intent = activity == null ? null : activity.getIntent();
-        if (!isPikoIntent(intent)) return false;
+        if (!isAwtIntent(intent)) return false;
 
         if (activity instanceof androidx.activity.ComponentActivity) {
             try {
@@ -145,7 +147,7 @@ public class ActivityHook {
     }
 
     private static void handleNewIntent(Activity activity, Intent newIntent) {
-        if (!isPikoIntent(newIntent)) return;
+        if (!isAwtIntent(newIntent)) return;
         activity.setIntent(newIntent);
         dispatchLaunch(activity, newIntent, null);
     }
@@ -270,18 +272,32 @@ public class ActivityHook {
         launchActivity(ctx, intent);
     }
 
-    public static void handleUrlIntent(Boolean isVideo, String mediaUrl) {
-        String dataType = "image/*";
-        String exportHeaderString = str("awt_open_image_with");
-        if (isVideo) {
-            dataType = "video/*";
-            exportHeaderString = str("awt_open_video_with");
+    public static void openMediaExternally(Context context, String mediaUrl, boolean isVideo) {
+        openMediaExternally(context, mediaUrl,
+                isVideo ? "video/*" : "image/*",
+                isVideo ? "awt_open_video_with" : "awt_open_image_with");
+    }
+
+    public static void openAudioExternally(Context context, String mediaUrl) {
+        openMediaExternally(context, mediaUrl, "audio/*", "awt_open_voice_with_player");
+    }
+
+    private static void openMediaExternally(Context context, String mediaUrl,
+                                            String mimeType, String chooserTitleKey) {
+        if (!URLUtil.isNetworkUrl(mediaUrl)) {
+            Utils.showToastShort(str("awt_media_link_unavailable"));
+            return;
         }
 
-        Uri uri = Uri.parse(mediaUrl);
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setDataAndType(uri, dataType);
-        Intent chooserIntent = Intent.createChooser(intent, exportHeaderString);
-        AwtUtils.launchIntent(chooserIntent);
+        Intent intent = new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(mediaUrl), mimeType);
+        if (SheetUtils.findActivity(context) == null) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+
+        try {
+            context.startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            launchActivity(context, Intent.createChooser(intent, str(chooserTitleKey)));
+        }
     }
 }

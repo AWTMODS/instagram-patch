@@ -39,7 +39,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import app.morphe.extension.instagram.constants.UI;
+import app.morphe.extension.instagram.ui.InstagramUi;
 import app.morphe.extension.instagram.patches.customise.font.CustomFontContext;
 import app.morphe.extension.instagram.settings.ActivityHook;
 import app.morphe.extension.shared.ResourceUtils;
@@ -67,8 +67,8 @@ public final class InstagramPreferenceStyle {
 
     private static String chevronDrawableName(int layoutDirection) {
         return layoutDirection == View.LAYOUT_DIRECTION_RTL
-                ? UI.DRAWABLE_CHEVRON_RIGHT_RTL
-                : UI.DRAWABLE_CHEVRON_RIGHT;
+                ? InstagramUi.DRAWABLE_CHEVRON_RIGHT_RTL
+                : InstagramUi.DRAWABLE_CHEVRON_RIGHT;
     }
 
     private static int topPaddingDp(int trailingType, boolean hasSummary) {
@@ -125,14 +125,14 @@ public final class InstagramPreferenceStyle {
 
     /** Matches platform preference dialogs to Instagram's resolved theme. */
     public static Context dialogContext(Context context) {
-        int themeRes = UI.isDarkMode()
+        int themeRes = InstagramUi.isDarkMode()
                 ? android.R.style.Theme_DeviceDefault
                 : android.R.style.Theme_DeviceDefault_Light;
         return new CustomFontContext(context, themeRes);
     }
 
     public static int backgroundColor() {
-        return UI.getBackgroundColor();
+        return InstagramUi.getBackgroundColor();
     }
 
     public static int pressedBackgroundColor() {
@@ -151,15 +151,15 @@ public final class InstagramPreferenceStyle {
     }
 
     public static int primaryTextColor() {
-        return UI.getThemedColour("igds_color_primary_text");
+        return InstagramUi.getThemedColor("igds_color_primary_text");
     }
 
     public static int secondaryTextColor() {
-        return UI.getThemedColour("igds_color_secondary_text");
+        return InstagramUi.getThemedColor("igds_color_secondary_text");
     }
 
     public static int disabledTextColor() {
-        return UI.getThemedColour("igds_color_separator");
+        return InstagramUi.getThemedColor("igds_color_separator");
     }
 
     private static void alignTextToLocaleStart(TextView textView) {
@@ -176,7 +176,7 @@ public final class InstagramPreferenceStyle {
         activity.getWindow().setNavigationBarColor(backgroundColor());
 
         int flags = activity.getWindow().getDecorView().getSystemUiVisibility();
-        if (UI.isDarkMode()) {
+        if (InstagramUi.isDarkMode()) {
             flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         } else {
@@ -293,7 +293,7 @@ public final class InstagramPreferenceStyle {
         if (trailingType == TRAILING_CHEVRON) {
             ImageView trailing = new ImageView(context);
             trailing.setTag(TAG_TRAILING);
-            UI.setThemedIcon(
+            InstagramUi.setThemedIcon(
                     trailing,
                     chevronDrawableName(
                             context.getResources().getConfiguration().getLayoutDirection()
@@ -448,7 +448,7 @@ public final class InstagramPreferenceStyle {
         if (categoryIcon != null) {
             categoryIcon.setVisibility(hasCategoryIcon ? View.VISIBLE : View.GONE);
             if (hasCategoryIcon) {
-                UI.setThemedIcon(categoryIcon, categoryIconResourceName);
+                InstagramUi.setThemedIcon(categoryIcon, categoryIconResourceName);
             }
         }
 
@@ -513,7 +513,7 @@ public final class InstagramPreferenceStyle {
         row.addView(checkBox, new LinearLayout.LayoutParams(dp(context, 32), dp(context, 48)));
 
         ImageView iconView = new ImageView(context);
-        UI.setThemedIcon(iconView, iconName);
+        InstagramUi.setThemedIcon(iconView, iconName);
         iconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(
                 dp(context, 24),
@@ -604,7 +604,7 @@ public final class InstagramPreferenceStyle {
 
     private static Context nativeSwitchContext(Context context) {
         Configuration overrideConfiguration = new Configuration();
-        overrideConfiguration.uiMode = UI.isDarkMode()
+        overrideConfiguration.uiMode = InstagramUi.isDarkMode()
                 ? Configuration.UI_MODE_NIGHT_YES
                 : Configuration.UI_MODE_NIGHT_NO;
 
@@ -735,10 +735,10 @@ public final class InstagramPreferenceStyle {
                     ));
                     iconView.setImageDrawable(drawable);
                 } else {
-                    UI.setThemedIcon(iconView, iconResName);
+                    InstagramUi.setThemedIcon(iconView, iconResName);
                 }
             } catch (Exception e) {
-                UI.setThemedIcon(iconView, iconResName);
+                InstagramUi.setThemedIcon(iconView, iconResName);
             }
             iconContainer.setVisibility(View.VISIBLE);
         }
@@ -762,8 +762,8 @@ public final class InstagramPreferenceStyle {
 
         void setDragState(boolean dragging, boolean animateState) {
             drawDragHighlight = dragging;
-            dragOverlayColor = UI.isDarkMode() ? 0xff3f3f3f : 0x0d000000;
-            if (dragging && !UI.isDarkMode()) {
+            dragOverlayColor = InstagramUi.isDarkMode() ? 0xff3f3f3f : 0x0d000000;
+            if (dragging && !InstagramUi.isDarkMode()) {
                 TypedArray colors = getContext().obtainStyledAttributes(
                         new int[]{android.R.attr.colorBackgroundFloating}
                 );

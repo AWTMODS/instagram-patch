@@ -4,87 +4,46 @@
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
 
-
 package app.morphe.extension.instagram.utils;
 
 import static app.morphe.extension.instagram.utils.IgStr.str;
+import static app.morphe.extension.shared.requests.Route.Method.GET;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
-import android.os.Environment;
-import android.util.Log;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
 
 import java.io.File;
 import java.net.HttpURLConnection;
+import java.util.function.Function;
 
+import app.morphe.extension.crimera.AwtUtils;
 import app.morphe.extension.instagram.constants.Constants;
 import app.morphe.extension.instagram.entity.DeveloperOptions;
 import app.morphe.extension.instagram.patches.comment.CopyMediaImage;
 import app.morphe.extension.instagram.patches.customise.appicon.AppIcons;
-import app.morphe.extension.instagram.patches.customise.font.FontStorage;
-import app.morphe.extension.instagram.settings.preference.widgets.InstagramPreferenceStyle;
-import app.morphe.extension.crimera.AwtUtils;
-import app.morphe.extension.instagram.patches.dm.InboxLock;
-import app.morphe.extension.instagram.patches.focusLock.FocusLock;
-
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.requests.Route;
-import app.morphe.extension.shared.Logger;
-import static app.morphe.extension.shared.requests.Route.Method.GET;
 
-public class InstaUtils {
+public final class InstaUtils {
+    private InstaUtils() {}
 
     public static void setClipboard(CharSequence text) {
         Utils.setClipboard(text);
         CopyMediaImage.cancelPending();
     }
 
-    public static void decompileExperiments(boolean asJson) {
+    public static void exportExperiments(boolean asJson) {
         String appVersionName = Utils.getAppVersionName();
         DeveloperOptions developerOptions = new DeveloperOptions();
-
-        String fileName = appVersionName + " Experiments";
-        boolean fileDone = false;
-        String data = "";
-        String fileDoneTxt = " failed";
-
-        if (asJson) {
-            fileName += ".json";
-            data = developerOptions.toJSONObject().toString();
-        } else {
-            fileName += ".txt";
-            data = developerOptions.toString();
-        }
-        fileDone = AwtUtils.awtWriteFile(fileName, Constants.DEFAULT_AWT_FOLDER, data, false);
-        fileDoneTxt = fileDone ? " created" : fileDoneTxt;
-        AwtUtils.toast(fileName + fileDoneTxt);
-    }
-
-    public static void showResetSettingsDialog(Context context) {
-        if (FocusLock.isActive()) {
-            AwtUtils.toast(str("awt_focus_lock_blocked_action"));
-            return;
-        }
-        // A reset would also turn Inbox lock off, so it has to be confirmed first while the lock is up.
-        if (InboxLock.mustConfirmToDisable() && context instanceof Activity) {
-            InboxLock.confirmIfLocked((Activity) context, () -> showResetSettingsDialog(context), null);
-            return;
-        }
-        new AlertDialog.Builder(InstagramPreferenceStyle.dialogContext(context))
-                .setTitle(str("awt_reset_pref_confirm"))
-                .setNegativeButton(str("awt_cancel"), null)
-                .setPositiveButton(
-                        str("awt_ok"),
-                        (dialogInterface, which) -> deletePref()
-                )
-                .show();
+        String fileName = appVersionName + " Experiments" + (asJson ? ".json" : ".txt");
+        String data = asJson ? developerOptions.toJSONObject().toString() : developerOptions.toString();
+        boolean written = AwtUtils.awtWriteFile(fileName, Constants.DEFAULT_AWT_FOLDER, data, false);
+        AwtUtils.toast(fileName + (written ? " created" : " failed"));
     }
 
     /**
@@ -106,20 +65,13 @@ public class InstaUtils {
         Process.killProcess(Process.myPid());
     }
 
-    public static void deletePref(){
-        // The font file lives outside the preferences, so a reset removes it separately.
-        FontStorage.delete();
-        if(Pref.clearAllPreferences()){
-            AwtUtils.toast(str("awt_reset_pref_success"));
-            restartApp(Utils.getContext());
-        }else{
-            AwtUtils.toast(str("awt_reset_pref_failed"));
-        }
+    public static void downloadFile(String host, String endpoint, File outputFile, Runnable onComplete) {
+        downloadFile(host, endpoint, outputFile.getName(),
+                data -> AwtUtils.writeFile(outputFile, data.getBytes(), false), onComplete);
     }
 
-    public static void downloadFile(String host, String endpoint, File outputFile, Runnable onComplete) {
-        Context context = Utils.getContext();
-
+    public static void downloadFile(String host, String endpoint, String fileName,
+                                    Function<String, Boolean> save, Runnable onComplete) {
         if (!Utils.isNetworkConnected()) {
             AwtUtils.toast(str("awt_no_internet"));
             return;
@@ -130,14 +82,14 @@ public class InstaUtils {
                 HttpURLConnection connection = Requester.getConnectionFromRoute(host, route);
                 String response = Requester.parseString(connection);
 
-                boolean fileWritten = AwtUtils.writeFile(outputFile, response.getBytes(), false);
+                boolean fileWritten = save.apply(response);
 
                 new Handler(Looper.getMainLooper()).post(() -> {
                     if (!fileWritten) {
-                        AwtUtils.toast(str("awt_download_failed_media") + outputFile.getName());
+                        AwtUtils.toast(str("awt_download_failed_media") + fileName);
                         return;
                     }
-                    AwtUtils.toast(str("awt_downloaded_media") + outputFile.getName());
+                    AwtUtils.toast(str("awt_downloaded_media") + fileName);
 
                     if (onComplete != null) {
                         onComplete.run();
@@ -146,7 +98,7 @@ public class InstaUtils {
 
             } catch (Exception e) {
                 AwtUtils.logger(e);
-                AwtUtils.toast(str("awt_download_failed_media") + outputFile.getName());
+                AwtUtils.toast(str("awt_download_failed_media") + fileName);
             }
         });
     }

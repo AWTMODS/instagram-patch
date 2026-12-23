@@ -26,6 +26,7 @@ internal val materialYouLightFallbackAliases =
         "awt_dynamic_primary" to "#ff4557a5",
         "awt_dynamic_primary_pressed" to "#ff36468c",
         "awt_dynamic_primary_container" to "#ffdde1ff",
+        "awt_dynamic_primary_container_pressed" to "#ffc0c7ff",
         "awt_dynamic_on_primary" to "#ffffffff",
         "awt_dynamic_on_primary_container" to "#ff001456",
         "awt_dynamic_background" to "#ffeef1f8",
@@ -44,6 +45,7 @@ internal val materialYouDarkFallbackAliases =
         "awt_dynamic_primary" to "#ff8ea0ff",
         "awt_dynamic_primary_pressed" to "#ffc0c7ff",
         "awt_dynamic_primary_container" to "#ff31448f",
+        "awt_dynamic_primary_container_pressed" to "#ff3f55a8",
         "awt_dynamic_on_primary" to "#ff101a3f",
         "awt_dynamic_on_primary_container" to "#ffe0e0ff",
         "awt_dynamic_background" to "#ff121316",
@@ -62,6 +64,7 @@ private val materialYouLightDynamicAliases =
         "awt_dynamic_primary" to "@android:color/system_accent1_600",
         "awt_dynamic_primary_pressed" to "@android:color/system_accent1_700",
         "awt_dynamic_primary_container" to "@android:color/system_accent1_100",
+        "awt_dynamic_primary_container_pressed" to "@android:color/system_accent1_200",
         "awt_dynamic_on_primary" to "@android:color/system_neutral1_10",
         "awt_dynamic_on_primary_container" to "@android:color/system_accent1_900",
         "awt_dynamic_background" to "@android:color/system_accent1_50",
@@ -80,6 +83,7 @@ private val materialYouDarkDynamicAliases =
         "awt_dynamic_primary" to "@android:color/system_accent1_200",
         "awt_dynamic_primary_pressed" to "@android:color/system_accent1_100",
         "awt_dynamic_primary_container" to "@android:color/system_accent1_800",
+        "awt_dynamic_primary_container_pressed" to "@android:color/system_accent1_700",
         "awt_dynamic_on_primary" to "@android:color/system_neutral1_900",
         "awt_dynamic_on_primary_container" to "@android:color/system_accent1_100",
         "awt_dynamic_background" to "@android:color/system_neutral1_900",
@@ -147,6 +151,16 @@ private val materialYouBaseMappings =
         // Prism and legacy styles use both aliases of Indigo 1000.
         "gallerykit_selection_circle_selected" to "@color/awt_dynamic_primary_container",
         "ai_command_from_others_end_color" to "@color/awt_dynamic_primary_container",
+        // Dark primary buttons use the container fill; keep their pressed shade in the same family.
+        "igds_prism_indigo_06" to "@color/awt_dynamic_primary_container_pressed",
+        "bds_blue_1_70_transparent" to "@color/awt_dynamic_primary_container",
+        "baseline_primary_40" to "@color/awt_dynamic_primary",
+        "baseline_primary_80" to "@color/awt_dynamic_primary",
+        "default_control_color_active_light" to "@color/awt_dynamic_primary",
+        "default_control_color_active_dark" to "@color/awt_dynamic_primary",
+        "ripple_color_blue" to "@color/awt_dynamic_primary",
+        "default_text_color_link_baseline" to "@color/awt_dynamic_primary",
+        "default_text_color_link_disabled_baseline" to "@color/awt_dynamic_on_surface_variant",
     )
 
 private val materialYouAccentMappings =
@@ -155,6 +169,13 @@ private val materialYouAccentMappings =
         "igds_link" to "@color/awt_dynamic_primary",
         PRISM_BLACK to "@color/awt_dynamic_prism_black",
         "fds_blue_60" to "@color/awt_dynamic_primary",
+        "igds_prism_bright_text_link_light" to "@color/awt_dynamic_primary",
+        "igds_prism_bright_text_link_dark" to "@color/awt_dynamic_primary",
+        "igds_prism_blue_05" to "@color/awt_dynamic_primary",
+        "igds_prism_blue_01" to "@color/awt_dynamic_primary_container",
+        "igds_prism_blue_0100" to "@color/awt_dynamic_primary_container",
+        "igds_prism_blue_00" to "@color/awt_dynamic_primary_container",
+        "igds_prism_blue_0000" to "@color/awt_dynamic_primary_container",
     )
 
 private val materialYouThemeMappings =
@@ -222,11 +243,19 @@ internal val amoledSurfaceBaselineMappings =
         }
         .mapValues { "@color/bds_black" }
 
+private val materialYouSplashMappings =
+    mapOf(
+        "ig_splash_screen_background" to "@color/awt_dynamic_background",
+        "main_activity_splash_background" to "@color/awt_dynamic_background",
+        "basel_splash_screen_background" to "@color/awt_dynamic_background",
+    )
+
 internal val materialYouNamedMappings =
     materialYouBaseMappings +
         materialYouAccentMappings +
         materialYouThemeMappings +
-        materialYouSurfaceBaselineMappings
+        materialYouSurfaceBaselineMappings +
+        materialYouSplashMappings
 
 private val amoledMaterialYouAliases =
     materialYouDarkDynamicAliases +
@@ -247,7 +276,11 @@ internal fun amoledMaterialYouOverlayMappings(): Map<String, String> =
     }
 
 internal val amoledSplashMappings =
-    mapOf("ig_splash_screen_background" to "@color/bds_black")
+    mapOf(
+        "ig_splash_screen_background" to "@color/bds_black",
+        "main_activity_splash_background" to "@color/bds_black",
+        "basel_splash_screen_background" to "@color/bds_black",
+    )
 
 internal fun dynamicOverlayMappings(night: Boolean, whiteBackground: Boolean = false): Map<String, String> {
     val aliases =

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -57,8 +57,9 @@ import app.morphe.extension.instagram.patches.comment.copyMediaButton.CopyMediaB
 import app.morphe.extension.instagram.patches.comment.saveMediaButton.SaveMediaButton;
 import app.morphe.extension.instagram.settings.Settings;
 import app.morphe.extension.instagram.settings.SettingsStatus;
-import app.morphe.extension.instagram.settings.preference.Helper;
+import app.morphe.extension.instagram.settings.preference.PreferenceHelper;
 import app.morphe.extension.instagram.settings.preference.ScreenBuilder;
+import app.morphe.extension.instagram.settings.preference.screens.DownloadScreen;
 import app.morphe.extension.instagram.utils.InstaUtils;
 import app.morphe.extension.shared.Utils;
 
@@ -83,7 +84,7 @@ public class CopyMediaCommentTest {
         Utils.setContext(host.getApplicationContext());
         host.getPreferenceManager().setSharedPreferencesName(Constants.AWT_SETTINGS);
         PreferenceScreen screen = host.getPreferenceManager().createPreferenceScreen(host);
-        new ScreenBuilder(host, screen, new Helper(host)).buildFragment(fragment);
+        new ScreenBuilder(host, screen, new PreferenceHelper(host)).buildFragment(fragment);
         return screen;
     }
 
@@ -91,7 +92,7 @@ public class CopyMediaCommentTest {
     public void mediaCopyAloneShowsPostsWithoutDownloads() {
         SettingsStatus.copyMediaCommentButton = true;
         assertTrue(SettingsStatus.postsSection());
-        assertFalse(SettingsStatus.downloadSection());
+        assertFalse(DownloadScreen.isAvailable());
         PreferenceScreen posts = settingsScreen(Constants.AWT_FRAGMENT_POSTS);
         assertNotNull(posts.findPreference(Settings.COMMENT_COPY_MEDIA_BUTTON.key));
         assertNull(posts.findPreference(Settings.COMMENT_SAVE_MEDIA_BUTTON.key));
@@ -101,7 +102,7 @@ public class CopyMediaCommentTest {
     public void mediaSaveAloneShowsPostsAndKeepsDownloadFolder() {
         SettingsStatus.saveMediaCommentButton = true;
         assertTrue(SettingsStatus.postsSection());
-        assertTrue(SettingsStatus.downloadSection());
+        assertTrue(DownloadScreen.isAvailable());
         PreferenceScreen posts = settingsScreen(Constants.AWT_FRAGMENT_POSTS);
         assertNotNull(posts.findPreference(Settings.COMMENT_SAVE_MEDIA_BUTTON.key));
         assertNull(posts.findPreference(Settings.COMMENT_COPY_MEDIA_BUTTON.key));

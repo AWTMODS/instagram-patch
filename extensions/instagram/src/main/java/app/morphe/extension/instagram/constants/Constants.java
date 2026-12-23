@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -38,6 +38,7 @@ public class Constants {
     public static final String AB_GHOST_MODE_ICON = "GHOST_MODE_ICON";
     public static final String AB_JUMP_OLDEST_ICON = "JUMP_OLDEST_ICON";
     public static final String AB_PROFILE_INFO_ICON = "PROFILE_INFO_ICON";
+    public static final String AB_SAVED_ICON = "SAVED_ICON";
 
     public static final String AWT_FRAGMENT_TITLE = "awt_frag_title";
     public static final String AWT_FRAGMENT_NAME = "awt_frag_name";

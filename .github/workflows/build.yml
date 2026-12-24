@@ -58,7 +58,7 @@ jobs:
         with:
           tag_name: v${{ steps.get_version.outputs.VERSION }}
           name: Awt Patches v${{ steps.get_version.outputs.VERSION }}
-          body: "Awt Instagram Patches with modern AMOLED Aurora glow UI, full Awt rebranding, and latest crimera/piko v3.13.0-dev.4 features"
+          body: "Awt Instagram Patches with modern AMOLED Aurora glow UI, full Awt rebranding, and latest crimera/piko v3.13.0 features"
           files: patches/build/libs/*.mpp
           draft: false
           prerelease: ${{ steps.get_version.outputs.IS_PRERELEASE }}

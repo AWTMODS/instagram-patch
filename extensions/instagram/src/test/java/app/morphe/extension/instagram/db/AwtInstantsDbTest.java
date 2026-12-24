@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 piko <https://github.com/crimera/piko>
+ * Copyright (C) 2026 awt <https://github.com/crimera/piko>
  *
  * See the included NOTICE file for GPLv3 §7(b) terms that apply to this code.
  */
@@ -21,6 +21,11 @@ import org.robolectric.util.ReflectionHelpers;
 
 import java.util.List;
 
+import app.morphe.extension.crimera.sharedPreference.SharedPref;
+import app.morphe.extension.instagram.patches.instants.InstantsDownloadHook;
+import app.morphe.extension.instagram.settings.Settings;
+import app.morphe.extension.shared.Utils;
+
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 30, manifest = Config.NONE)
 public class AwtInstantsDbTest {
@@ -35,6 +40,25 @@ public class AwtInstantsDbTest {
     public void closeDatabase() {
         db.close();
         ReflectionHelpers.setStaticField(AwtInstantsDb.class, "sInstance", null);
+        ReflectionHelpers.setStaticField(InstantsDownloadHook.class, "sLastCapturedId", null);
+        ReflectionHelpers.setField(ReflectionHelpers.getStaticField(SharedPref.class, "INSTANCE"), "sp", null);
+    }
+
+    @Test
+    public void captureSkipsOnlyNewSampleInstants() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
+        SharedPref.setBooleanPref(Settings.INSTANTS_DOWNLOAD.key, true);
+        db.insertOrIgnore("instantssample-existing", null, null, null, null, false, null, null);
+
+        // Before patching, MediaData looks up Instagram's media ID via methodName().
+        record Media(String methodName) {}
+        InstantsDownloadHook.noteInstantMedia(new Media("instantssample-ec7ec78d-5852-4a94-aba8-a696f7a1bed3"));
+        InstantsDownloadHook.noteInstantMedia(new Media("123456789"));
+        InstantsDownloadHook.noteInstantMedia(new Media("instantssample-6a59fc98-7431-4411-bee0-589545a0fea0"));
+
+        assertTrue(db.has("instantssample-existing"));
+        assertTrue(db.has("123456789"));
+        assertEquals(2, db.getAll().size());
     }
 
     @Test
